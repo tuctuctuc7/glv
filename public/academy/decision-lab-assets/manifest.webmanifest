@@ -1,0 +1,14 @@
+{
+  "id": "/academy/decision-lab",
+  "name": "Decision Lab",
+  "short_name": "Decision Lab",
+  "start_url": "/academy/decision-lab",
+  "scope": "/academy/",
+  "display": "standalone",
+  "background_color": "#e7e9f6",
+  "theme_color": "#e7e9f6",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
