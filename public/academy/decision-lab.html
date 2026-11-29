@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="A practical decision science course for agency founders."><title>Decision Lab</title>
+<style>
+:root{color-scheme:light;--ink:#172126;--muted:#526267;--line:#e3e9e7;--paper:#fff;--bg:#f5f7f6;--accent:#17614f;--mint:#c9f5df;--dark:#102b27;--shadow:0 2px 5px #17372e06;font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}a{color:var(--accent)}button,input,textarea{font:inherit}a,button{-webkit-tap-highlight-color:transparent}button,.button{border:0;border-radius:9px;padding:.62rem 1rem;font-weight:680;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--accent);color:white}button:hover,.button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #4787c9;outline-offset:3px}.secondary{background:#edf3f0;color:#19453a}.ghost{background:white;color:var(--ink);border:1px solid var(--line)}.layout{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}.sidebar{background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;height:100vh;position:sticky;top:0;padding:29px 18px 18px}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);margin:0 8px 44px;font-size:1.15rem;font-weight:790;letter-spacing:-.035em}.mark{background:#175342;color:#c9f5df;border-radius:10px;width:35px;height:35px;display:grid;place-items:center;font-size:23px}.nav-label{font-size:.72rem;font-weight:800;letter-spacing:.13em;color:#667573;margin:0 11px 9px}.nav{display:grid;gap:4px}.nav a{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:9px;color:#41514f;text-decoration:none;font-size:.9rem;font-weight:620}.nav a[aria-current]{color:#135443;background:#e5f3ed;font-weight:760}.nav a:hover{background:#edf3f0}.nav-icon{width:20px;text-align:center;font-size:1.08rem}.side-progress{margin-top:auto;background:#f5f8f6;border:1px solid var(--line);border-radius:13px;padding:14px}.side-progress p{margin:4px 0 10px}.bar{display:block;width:100%;height:7px;appearance:none;border:0;border-radius:99px;overflow:hidden;background:#dde5e1}.bar::-webkit-progress-bar{background:#dde5e1}.bar::-webkit-progress-value{background:#329172}.bar::-moz-progress-bar{background:#329172}.top{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;color:var(--muted);font-size:.88rem;font-weight:650}.top .local{display:flex;align-items:center;gap:8px}.local::before{content:'';width:7px;height:7px;background:#329172;border-radius:50%}.wrap{max-width:1320px;margin:auto;padding:33px 34px 48px}.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--dark);border-radius:18px;color:#fff;padding:38px 40px;min-height:294px;display:flex;align-items:center}.hero-copy{max-width:600px;position:relative;z-index:1}.kicker{display:block;text-transform:uppercase;font-size:.73rem;letter-spacing:.14em;font-weight:810;color:var(--accent);margin-bottom:9px}.hero .kicker{color:#a6e6cc}.hero h1{font-size:clamp(2.35rem,4vw,3.65rem);line-height:1.03;letter-spacing:-.065em;margin:9px 0 13px}.hero p{margin:0 0 23px;color:#d4e6df;max-width:390px}.hero .button{background:#bcf1d6;color:#12372b}.hero-chart{position:absolute;inset:0 0 0 auto;width:47%;overflow:hidden;pointer-events:none;background:linear-gradient(90deg,#102b27,transparent 30%),repeating-linear-gradient(0deg,transparent 0 37px,#89c9ad24 38px 39px),repeating-linear-gradient(90deg,transparent 0 37px,#89c9ad24 38px 39px)}.orbit{position:absolute;border:1px solid #98e8c36b;border-radius:50%;width:360px;height:112px;top:47%;left:49%;transform:translate(-50%,-50%) rotate(-29deg)}.orbit:nth-child(2){transform:translate(-50%,-50%) rotate(29deg);border-style:dashed}.orbit:nth-child(3){transform:translate(-50%,-50%) rotate(90deg)}.nucleus{position:absolute;top:47%;left:49%;width:20px;height:20px;border:2px solid #b5f5d6;background:#4fac88;box-shadow:0 0 38px #82f6bf;border-radius:50%;transform:translate(-50%,-50%)}.electron{position:absolute;width:8px;height:8px;border-radius:100%;background:#aeedd0;top:29%;left:75%;box-shadow:0 0 12px #bbffdb}.electron.two{top:68%;left:29%;background:#7ec8ab}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 31px}.metric,.card,.panel{border:1px solid var(--line);border-radius:14px;background:white;box-shadow:var(--shadow)}.metric{padding:15px 17px;display:flex;gap:12px;align-items:center}.metric strong{display:block;font-size:1.2rem;line-height:1.2}.small,small{font-size:.83rem;color:var(--muted)}.head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:0 0 15px}.head h2,.page-title{margin:0;letter-spacing:-.04em;line-height:1.1}.head h2{font-size:1.65rem}.head p,.intro{margin:6px 0 0;color:var(--muted)}.page-title{font-size:clamp(2rem,5vw,3rem)}.intro{margin-bottom:24px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{display:flex;flex-direction:column;min-height:174px;padding:17px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}.card:hover{border-color:#7ab29e;transform:translateY(-2px)}.cardtop,.cardfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}.card h3{margin:11px 0 3px;letter-spacing:-.03em;font-size:1.08rem}.card p{color:var(--muted);font-size:.9rem;line-height:1.4;margin:0 0 14px}.cardfoot{margin-top:auto;border-top:1px solid #edf0ef;padding-top:9px}.tile{display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:9px;font-size:1.3rem;font-weight:700}.violet{color:#564198;background:#eee9fa}.green{color:#246750;background:#e2f2e8}.blue{color:#345a95;background:#e6effa}.orange{color:#8e4a27;background:#faeee4}.done{color:#17614f;font-weight:750}.detail{max-width:950px}.back{display:inline-block;margin-bottom:16px;font-size:.92rem;font-weight:700}.section-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:19px 0}.section-tabs a{padding:7px 13px;border-radius:8px;text-decoration:none;border:1px solid var(--line);background:white;font-size:.92rem;font-weight:650}.section-tabs a[aria-current]{background:#e1f2e9;border-color:#a9d0c0;color:#124c3d}.panel{padding:clamp(17px,3.5vw,30px);margin-bottom:14px}.panel h2,.panel h3{margin:0 0 10px;letter-spacing:-.025em;line-height:1.2}.panel p{margin:0 0 13px;max-width:74ch}.panel p:last-child{margin-bottom:0}.formula{margin:17px 0;background:#e9f5ef;border-left:4px solid #31866a;border-radius:7px;padding:13px 16px;overflow-wrap:anywhere}.formula strong{display:block;margin-bottom:5px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:13px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.fields label,.field{display:grid;gap:5px;font-size:.92rem;font-weight:670}.field{margin-bottom:12px}input,textarea{border:1px solid #b9c9c3;border-radius:8px;background:#fff;color:var(--ink);padding:9px 10px;width:100%;min-width:0}textarea{resize:vertical;min-height:75px}.result{min-height:80px;padding:14px 16px;border-radius:10px;background:#eef6f2;margin-top:15px;overflow:auto}.result strong{display:block;font-size:1.3rem;color:#174e40}.result table{border-collapse:collapse;margin:10px 0;width:100%;font-size:.9rem}.result td,.result th{border:1px solid #c5d9d0;text-align:center;padding:7px}.result .equilibrium{background:#c7edda;font-weight:760}.answers{display:grid;gap:7px;margin:10px 0}.answers button{justify-content:flex-start;text-align:left}.answers [aria-pressed=true]{border-color:#4a927c;background:#e9f4ee}.feedback{padding:10px 12px;border-radius:8px;background:#eef5f1}.feedback:empty{display:none}.preserve{white-space:pre-wrap;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap}.notice{margin:0;padding:8px 15px;background:#fff1df;color:#622f0b}.case-reveal{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.skip{position:absolute;left:5px;top:-100px;z-index:5;background:white;padding:8px}.skip:focus{top:5px}
+@media(max-width:1100px){.layout{grid-template-columns:195px minmax(0,1fr)}.wrap{padding:26px 22px 40px}.top{padding:0 22px}.hero-chart{opacity:.75}.orbit{width:290px}.grid{gap:10px}}
+@media(max-width:790px){.layout{display:block}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 14px}.brand{margin:0 0 10px}.nav-label,.side-progress,.top{display:none}.nav{display:flex;overflow-x:auto;gap:3px}.nav a{flex:none;padding:7px;font-size:.82rem;gap:4px}.nav-icon{width:15px}.wrap{padding:18px 15px 35px}.hero{padding:27px 23px;min-height:245px}.hero-chart{opacity:.28}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:470px){.hero-chart{width:62%;opacity:.25}.metrics{gap:5px;margin:11px 0 24px}.metric{padding:9px;display:block}.metric .tile{width:26px;height:26px;margin-bottom:4px;font-size:.94rem}.metric strong{font-size:1rem}.metric small{font-size:.73rem}.card{padding:12px;min-height:162px}.card h3{font-size:1rem}.card p{font-size:.84rem}.fields{grid-template-columns:1fr}.head{align-items:start}}
+</style></head>
+<body>
+<a class="skip" href="#main" onclick="document.getElementById('main').focus();return false">Skip to content</a>
+<p class="notice" id="storage-warning" role="status" hidden>Browser storage is unavailable. Changes may be lost when you close or reload this page.</p>
+<div class="layout">
+<aside class="sidebar">
+<a class="brand" href="#dashboard"><span class="mark" aria-hidden="true">◈</span>Decision Lab</a>
+<p class="nav-label">WORKSPACE</p>
+<nav class="nav" id="nav" aria-label="Main navigation"></nav>
+<div class="side-progress" id="side-progress"></div>
+</aside>
+<div>
+<header class="top"><span id="location">Dashboard</span><span class="local">Browser-local workspace</span></header>
+<main id="main" class="wrap" tabindex="-1"></main>
+</div>
+</div>
+<noscript>Decision Lab requires JavaScript to run lessons, models, and the journal.</noscript>
+<script>
+const curriculum = [
+{
+ title:'Probabilistic thinking', category:'Foundations', icon:'◴', color:'violet', time:16, hook:'Use base rates to put a number on uncertainty.',
+ theory:['Turn a vague prediction into a resolvable event. “The deal looks good” is hard to grade. “A signed agreement arrives by Friday” can be scored. Start with a reference class: comparable deals at the same stage, with similar buyers and time horizons. Then document evidence that warrants moving away from that base rate.',
+ 'A probability of 30% means that roughly three in ten comparable forecasts should occur over time. Any single outcome can surprise you. When combining events, ask what they share: three leads from the same buying group can all stall after one budget cut.',
+ 'Conditional probability changes the denominator. If 6 of 12 referred leads close, the close rate given a referral is 6/12. The overall close rate might be lower. Match your denominator to the population the decision concerns.'],
+ formula:'P(at least one win) = 1 − (1 − p)ⁿ', meaning:'Under independence and a common win chance p, all n deals fail with probability (1 − p)ⁿ. Every other outcome includes at least one win.',
+ caseTitle:'Will the agency land a retainer?', domain:'Agency sales', situation:'You have three qualified prospects. Historically 25% of comparable prospects sign within 30 days. Would three opportunities justify hiring a full-time delivery lead now?',
+ caseAnalysis:'With independent deals, 1 − 0.75³ = 57.8% for at least one signed retainer. There is still a 42.2% chance of zero. If the three share a budget cycle, independence may overstate diversification. Reserve contractor capacity and tie the hire to signed work or sufficient cash runway.',
+ fields:[['Win chance per deal (%)',25,0,100,1],['Independent deals',3,1,100,1]], sim:'Pipeline win calculator',
+ exercises:[['Three independent deals each have a 25% chance. What is the chance of at least one win?',['25%','57.8%','75%'],1,'Subtract the probability that all three fail: 1 − 0.75³. Adding the win rates double-counts paths with multiple wins.'],['The prospects depend on the same budget approval. What assumption deserves review?',['Independence','Whether percentages sum to 100','The definition of currency'],0,'A shared approval can move all prospects together, so multiplying unconditional failure probabilities can mislead.']],
+ link:['OpenStax · Probability topics','https://openstax.org/books/introductory-statistics-2e/pages/3-introduction']
+},
+{
+ title:'Expected value', category:'Foundations', icon:'⊕', color:'green', time:17, hook:'Compare opportunities by weighting their payoffs.',
+ theory:['Expected value (EV) makes opportunities with different upside and downside comparable. List mutually exclusive, exhaustive outcomes. Estimate their probabilities and use cash flows net of incremental costs. Include the cost of staff time when it displaces other billable work.',
+ 'EV describes a probability-weighted average. A single campaign earns one possible payoff and can lose money even with attractive EV. Compare the loss size with the cash you can afford to lose before committing.',
+ 'Sensitivity analysis exposes the assumption doing the most work. In a two-outcome wager with net gain G and loss magnitude L, break-even probability is L ÷ (G + L). Ask what evidence could move your estimate across that threshold.'],
+ formula:'EV = p × G − (1 − p) × L', meaning:'Multiply each net payoff by how often it occurs, then add the contributions. Here L is entered as a positive loss magnitude.',
+ caseTitle:'A paid-media pilot with uneven payoffs', domain:'Paid media', situation:'A pilot nets $12,000 if it scales and loses $3,000 otherwise. A comparable set of tests suggests a 30% success chance. Do you fund it?',
+ caseAnalysis:'EV is 0.30 × $12,000 − 0.70 × $3,000 = $1,500. The break-even chance is 20%. Fund a capped pilot if the agency can absorb $3,000 and the forecast survives scrutiny. Track incremental profit after fulfillment, returns, and ad costs.',
+ fields:[['Success chance (%)',30,0,100,1],['Net gain ($)',12000,0,1000000,100],['Net loss magnitude ($)',3000,0,1000000,100]], sim:'Opportunity payoff calculator',
+ exercises:[['At what win probability does this pilot break even?',['20%','25%','70%'],0,'Solve p × 12,000 = (1 − p) × 3,000. That gives 3,000/15,000, or 20%.'],['A test has an EV of $1,500 and a 70% chance of losing $3,000. What matters before committing?',['Whether $1,500 is guaranteed','Whether the $3,000 loss is affordable','Whether the win chance exceeds 50%'],1,'Constrain downside first. The positive average leaves a substantial chance of a loss on this attempt.']],
+ link:['OpenStax · Expected value and standard deviation','https://openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation']
+},
+{
+ title:'Bayesian reasoning', category:'Foundations', icon:'◇', color:'blue', time:18, hook:'Update your beliefs when fresh evidence arrives.',
+ theory:['A prior is your starting belief. The likelihood asks how often you would see the evidence if a hypothesis were true. A posterior combines the prior, the likelihood, and how often you would see the same evidence under alternatives.',
+ 'The evidence is useful when it distinguishes competing explanations. A promising day-one ROAS often occurs under genuinely strong campaigns and occasionally under weak ones. With a low base rate of genuine winners, false positives can still outnumber true ones.',
+ 'Update again as new information arrives, conditioning on what you already observed. If two dashboard signals come from the same purchases, treating them as independent evidence can inflate confidence. Use separately collected validation evidence when practical.'],
+ formula:'P(H | +) = p × s ÷ [p × s + (1 − p) × f]', meaning:'Among all positive signals, calculate the fraction that came from true winners. p is the prior, s the true-positive rate, and f the false-positive rate.',
+ caseTitle:'Is this campaign really a winner?', domain:'Paid media', situation:'Historically 20% of pilots become profitable at scale. An early signal flags 80% of true winners and 25% of the rest. One pilot flags positive. Would you double spend?',
+ caseAnalysis:'Out of 100 pilots, expect 16 true positives and 20 false positives. A flagged pilot has a 16/36 = 44.4% chance of being a genuine winner under this model. Consider a capped follow-up and test whether the signal rates still apply to this account.',
+ fields:[['Prior winner rate (%)',20,0,100,1],['True-positive rate (%)',80,0,100,1],['False-positive rate (%)',25,0,100,1]], sim:'Bayesian update calculator',
+ exercises:[['What is the posterior chance the flagged campaign is a true winner?',['80%','44.4%','20%'],1,'The denominator is all 36 flags, including 20 false positives. 16/36 ≈ 44.4%.'],['If the flag fires equally often for winners and losers, what happens after a flag?',['The prior stays the same','The posterior becomes 50%','The posterior becomes 100%'],0,'An equally likely signal provides no discrimination. For a flag with positive probability, the common likelihood cancels out.']],
+ link:['OpenStax · Tree and Venn diagrams','https://openstax.org/books/introductory-statistics-2e/pages/3-5-tree-and-venn-diagrams']
+},
+{
+ title:'Risk management', category:'Strategy', icon:'◈', color:'orange', time:19, hook:'Protect runway when good bets go badly.',
+ theory:['Separate average profitability from the range of outcomes. Variance weighs squared deviations from the average. Downside risk asks more directly whether cash can drop below a critical threshold before the business has time to recover.',
+ 'Define ruin operationally, such as cash below one payroll. A simulation can estimate the fraction of paths that cross this floor at any point. Checking only ending cash misses an interim breach. Stress the model with client concentration, correlated losses, overdue invoices, and costs you cannot cut quickly.',
+ 'Manage liquidity with cash floors, capped exposures, and precommitted stop rules. Consider actions that preserve your ability to make future bets, even if they lower modeled average profit.'],
+ formula:'Estimated breach risk = paths crossing the cash floor ÷ all paths', meaning:'Simulate plausible cash movements, then count any path that touches or drops below the floor. Repeated runs vary due to sampling.',
+ caseTitle:'Can the agency survive a bad streak?', domain:'Agency cash flow', situation:'Starting cash is $45,000 and the payroll floor is $20,000. Model the next six months as a 65% chance of +$8,000 and a 35% chance of −$12,000 each month.',
+ caseAnalysis:'Average monthly change is +$1,000, yet three straight losses take cash to $9,000. That specific opening streak has probability 0.35³ = 4.29%, and other paths can breach too. Use the lab to compare reserves. Treat independent months as a simplifying assumption and stress clustered losses separately.',
+ fields:[['Opening cash ($)',45000,0,1000000,1000],['Cash floor ($)',20000,0,1000000,1000],['Chance of +$8,000 month (%)',65,0,100,1],['Months',6,1,36,1]], sim:'Cash runway Monte Carlo',
+ exercises:[['With the case assumptions, what is the chance of losing the first three months?',['4.29%','12.25%','35%'],0,'The chance of this specific streak is 0.35³. Overall breach risk also includes other paths.'],['Cash dips below payroll in month three and recovers in month six. How should the path be counted?',['As safe because ending cash recovered','As a breach','Only if EV is negative'],1,'The constraint applies throughout the period. Recovery does not fund an earlier payroll.']],
+ link:['OpenStax · Expected value and standard deviation','https://openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation']
+},
+{
+ title:'Capital allocation', category:'Strategy', icon:'◫', color:'green', time:18, hook:'Size your bets and weigh the next-best use of cash.',
+ theory:['Allocate the next dollar using marginal contribution. A channel can deliver excellent historical returns and weak returns at the next spend tier. Compare the next increment with other channels, operating needs, and the option to hold cash.',
+ 'The Kelly criterion maximizes expected log wealth for repeated, independent binary bets with stable known odds and a fixed fractional stake. The log objective heavily penalizes severe drawdowns. An estimated edge adds model risk, so fractional sizing and hard liquidity limits can be useful.',
+ 'In an ad budget, saturation and correlation violate the simple Kelly assumptions. Use the model as a sizing thought experiment. In practice, compare incremental lift, reserve liquidity, and expand only when the new spend tier earns its place.'],
+ formula:'f* = max(0, (b × p − (1 − p)) ÷ b)', meaning:'For a dollar staked, b is net profit on a win and the whole dollar is lost otherwise. A negative edge means a zero allocation under a long-only constraint.',
+ caseTitle:'How much of the test budget goes to one bet?', domain:'Ecommerce growth', situation:'You have $20,000 of ring-fenced test capital. A stylized bet pays $1.50 net per $1 staked on a win, with 50% success probability. Compare full Kelly with half Kelly.',
+ caseAnalysis:'Full Kelly is (1.5 × 0.50 − 0.50)/1.5 = 16.7%, about $3,333. Half Kelly is about $1,667. If the true win chance drops to 40%, the modeled edge vanishes. Compare these figures with the opportunity cost of delaying creative production or a different test.',
+ fields:[['Win chance (%)',50,0,100,1],['Net gain per $1 staked',1.5,0.01,100,0.01],['Test capital ($)',20000,0,1000000,100],['Fraction of Kelly (%)',50,0,100,1]], sim:'Fractional Kelly calculator',
+ exercises:[['What is half-Kelly size in the case?',['8.3%','16.7%','50%'],0,'Full Kelly is 16.7%. Half of that is 8.3%, or roughly $1,667 on $20,000.'],['A channel has great average returns but weak returns at higher spend. Which return guides the next dollar?',['Historical average','Marginal expected contribution','Total revenue'],1,'Capital allocation compares what the next increment earns against its next-best use.']],
+ link:['Bell System Technical Journal · Kelly’s original paper','https://doi.org/10.1002/j.1538-7305.1956.tb03809.x']
+},
+{
+ title:'Game theory', category:'Strategy', icon:'♙', color:'violet', time:17, hook:'Anticipate how other decision-makers will respond.',
+ theory:['When your outcome depends on someone else’s choice, model the players, their actions, and each side’s payoffs. A best response gives a player their highest payoff given what the other player chooses.',
+ 'A Nash equilibrium is a set of mutual best responses. No player can improve by changing alone. An equilibrium can yield worse outcomes for both sides than another action pair. The model describes incentives, and its usefulness depends on realistic payoffs and timing.',
+ 'In a negotiation, a credible outside option changes your willingness to walk away. In a competitive market, product differentiation and delivery capacity can change incentives. Repeated interactions also matter because actions today can affect future payoffs.'],
+ formula:'Best response = action with the highest payoff given the other action', meaning:'Check each player’s payoff while holding the other player’s choice fixed. A cell where both are best responding is a pure Nash equilibrium.',
+ caseTitle:'A competitor cuts prices', domain:'Pricing', situation:'Two similar sellers can Hold or Cut. In $k, Hold/Hold pays (8,8), Cut/Hold (11,3), Hold/Cut (3,11), and Cut/Cut (5,5). Do cuts create a stable outcome?',
+ caseAnalysis:'Cut beats Hold against either rival choice: 11 > 8 and 5 > 3. Both therefore have an incentive to cut, leaving (5,5). Test whether bundling, faster shipping, or a clearer guarantee lifts the payoff from holding price when a rival cuts.',
+ fields:[['Both hold ($k each)',8,-100,100,1],['Cutter vs. holder ($k)',11,-100,100,1],['Holder vs. cutter ($k)',3,-100,100,1],['Both cut ($k each)',5,-100,100,1]], sim:'Pricing payoff matrix',
+ exercises:[['Which action pair is a Nash equilibrium in the original case?',['Hold/Hold','Cut/Cut','Hold/Cut'],1,'At Cut/Cut a unilateral move to Hold reduces that seller’s payoff from 5 to 3.'],['If holding against a cutter now pays 7 instead of 3, what is your best response when the rival cuts?',['Hold','Cut','Both tie'],0,'Given the rival cuts, holding pays 7 and cutting pays 5. Your best response changes.']],
+ link:['Open Yale Courses · Game Theory','https://oyc.yale.edu/economics/econ-159']
+},
+{
+ title:'Statistical reasoning', category:'Evidence', icon:'▥', color:'blue', time:20, hook:'Separate signal, noise, and causal evidence.',
+ theory:['A measured lift comes with sampling variation. Random assignment supports a causal comparison if people stay in their assigned groups, treatment does not spill over, and tracking captures both groups consistently. An observational before-and-after comparison can confound a change with seasonality or channel mix.',
+ 'A confidence interval shows the range of effect sizes compatible with the data at the stated procedure and assumptions. For a valid 95% procedure, repeated experiments would produce intervals covering the fixed effect about 95% of the time. A p-value measures how extreme the data would be under the null model, given its assumptions.',
+ 'Before a test, pick the smallest useful lift, estimate sample size for adequate power, and fix the stopping point or use a valid sequential design. Check profit per visitor as well as conversion. Small counts need methods better suited to sparse data than a normal approximation.'],
+ formula:'95% interval ≈ (pB − pA) ± 1.96 × √[pA(1 − pA)/nA + pB(1 − pB)/nB]', meaning:'The standard error combines noise from both independent groups. More observations shrink it. Rates are fractions and the result is shown in percentage points.',
+ caseTitle:'Should you ship the new checkout?', domain:'Ecommerce', situation:'The control converted 200 of 5,000 visitors. The variant converted 230 of 5,000. A lift of at least 0.4 percentage points is needed to cover implementation costs.',
+ caseAnalysis:'Observed lift is +0.60 pp. The approximate 95% interval is −0.20 to +1.40 pp, which includes zero and effects too small to cover costs. If switching is costly, use the interval and the decision threshold to plan a larger test. Evaluate unit profit and check for data-quality issues.',
+ fields:[['A visitors',5000,1,10000000,1],['A conversions',200,0,10000000,1],['B visitors',5000,1,10000000,1],['B conversions',230,0,10000000,1]], sim:'A/B conversion interval',
+ exercises:[['What is the absolute lift from 4.0% to 4.6%?',['0.6 percentage points','15 percentage points','4.6 percentage points'],0,'The absolute difference is 0.6 pp. Relative lift is 0.6/4.0 = 15%.'],['The interval crosses zero. What follows?',['The effect is exactly zero','The data are compatible with harm and benefit under the model','The observed lift is significant at two-sided 5%'],1,'An interval spanning zero leaves the sign unresolved at this confidence level.']],
+ link:['OpenStax · Confidence intervals','https://openstax.org/books/introductory-statistics-2e/pages/8-introduction']
+},
+{
+ title:'Decision theory', category:'Evidence', icon:'⑂', color:'orange', time:19, hook:'Value information before an irreversible commitment.',
+ theory:['A decision tree puts choices and uncertainty in time order. At a chance node, weight each branch by probability. At a decision node, choose the feasible branch with highest expected value or utility. Work backward from final outcomes and count every incremental cost once.',
+ 'Utility expresses what consequences are worth to you. Losing $20,000 may matter more than gaining $20,000 helps when the loss threatens payroll. You can model that preference with a utility function or enforce a hard cash constraint before ranking options.',
+ 'Perfect information sets an upper bound on the value of learning. Real pilots are noisy: for each possible result, update your belief, choose the best action for that result, and average those optimized values. Pay for a test only if its actionable information is worth its price and delay.'],
+ formula:'EVPI = E[max action payoff after observing state] − max E[action payoff today]', meaning:'With perfect information you choose an action in each state. Without it you choose a single action using your current probabilities.',
+ caseTitle:'Should you pay to validate a senior hire?', domain:'Hiring', situation:'A hire delivers $40,000 net value if successful, otherwise costs $20,000. The estimated success chance is 55%. You can decline for $0. What is the most perfect advance information could be worth?',
+ caseAnalysis:'Hiring now is worth 0.55 × $40,000 − 0.45 × $20,000 = $13,000. Perfect information lets you hire only in the good state, worth $22,000. EVPI is $9,000. A realistic work sample may be worth much less and must be evaluated on job-relevant skills.',
+ fields:[['Success chance (%)',55,0,100,1],['Good-hire gain ($)',40000,0,1000000,100],['Poor-hire cost ($)',20000,0,1000000,100],['Cost of information ($)',5000,0,1000000,100]], sim:'Value of perfect information',
+ exercises:[['What is the maximum value of perfect information here?',['$9,000','$13,000','$22,000'],0,'Information adds $22,000 − $13,000 = $9,000 before its fee.'],['A $5,000 work sample is imperfect. Is it necessarily worthwhile?',['Yes, it is below EVPI','Only if its actionable expected value exceeds $5,000','Only if it always recommends hiring'],1,'EVPI is an upper bound. An imperfect test can add little value if its results rarely change the decision.']],
+ link:['Heath et al. · Methods for expected value of information','https://arxiv.org/abs/1507.02513']
+},
+{
+ title:'Forecasting', category:'Evidence', icon:'⌁', color:'green', time:17, hook:'Build forecasts you can check and improve.',
+ theory:['Give every forecast a target, deadline, and resolution rule. For cash planning, use cash collected by month-end instead of signed contract value. Build scenarios by changing coherent assumptions together, such as sales volume and fulfillment cost. Compare against a simple baseline before adding complexity.',
+ 'A prediction interval describes uncertainty around a future observation. Check coverage on rolling historical forecasts that use only information available at the time. Seasonality, customer concentration, or shifts in demand can break an interval built from old residuals.',
+ 'For yes/no events, calibration asks whether roughly 70% of events forecast at 70% actually happen across enough comparable cases. The Brier score penalizes confident misses more than cautious misses. Average it across resolved forecasts and compare with a reference forecast over the same events.'],
+ formula:'Brier score = mean[(p − y)²], where y = 1 if the event happens', meaning:'Convert percentages to fractions. Zero is perfect. Compare scores on the same events and track calibration across many forecasts.',
+ caseTitle:'Will the agency collect $100k this month?', domain:'Financial planning', situation:'You give a 70% chance that cleared payments reach $100k by month-end. The month closes at $94k. What does this outcome tell you?',
+ caseAnalysis:'The forecast resolves to no, so its Brier loss is (0.70 − 0)² = 0.49. This is one observation. Across many comparable resolved forecasts, see whether similar probabilities match observed frequencies. Model late payments separately from lost accounts.',
+ fields:[['Forecast for event 1 (%)',70,0,100,1],['Event 1 happened (0 or 1)',0,0,1,1],['Forecast for event 2 (%)',60,0,100,1],['Event 2 happened (0 or 1)',1,0,1,1]], sim:'Forecast scoring calculator',
+ exercises:[['What is the Brier loss if a 70% event fails to happen?',['0.09','0.30','0.49'],2,'The outcome is 0. Squaring 0.70 − 0 gives 0.49.'],['Which observation best tests calibration at 70%?',['One 70% event failed','70 of 100 comparable 70% forecasts occurred','Revenue exceeded plan last month'],1,'Calibration compares predicted frequencies with observed frequencies across a group of forecasts.']],
+ link:['Hyndman & Athanasopoulos · Forecasting: Principles and Practice','https://otexts.com/fpp3/']
+},
+{
+ title:'Behavioral economics', category:'Evidence', icon:'◎', color:'violet', time:15, hook:'Design decisions around predictable judgment errors.',
+ theory:['Loss aversion describes how losses relative to a benchmark can weigh more heavily than equal gains. The benchmark may be last month’s revenue, a list price, or a budget you mentally committed. Framing can change how people evaluate an economically identical choice.',
+ 'A sunk cost is already paid and unrecoverable. Compare future incremental value from today, including future costs, opportunity cost, and any salvage value you could recover. Escalating commitment often feels like protecting the original decision.',
+ 'Outcome bias grades the process by how the bet resolved. Record your assumptions, options, probabilities, and stop rule before acting. At review, ask whether the process was defensible at the time and what information would improve the next call.'],
+ formula:'Continue advantage = future benefit − future cost − value of the best alternative', meaning:'Use expected incremental amounts on the same horizon. Past irrecoverable spending cancels across choices.',
+ caseTitle:'Pull the plug on an underperforming launch?', domain:'Ecommerce', situation:'You spent $18,000 on a launch. Finishing now costs $7,000 and yields $9,000 in expected incremental contribution. Redeploying the team earns $4,000 net over the same period.',
+ caseAnalysis:'Continuing adds $2,000 from today. Redeploying adds $4,000, a $2,000 advantage. The $18,000 is sunk. If any assets can be sold today, count that salvage value in the appropriate alternative. Precommit a review date and the evidence that would justify further investment.',
+ fields:[['Past irrecoverable spend ($)',18000,0,1000000,100],['Future contribution ($)',9000,0,1000000,100],['Future cost ($)',7000,0,1000000,100],['Alternative net value ($)',4000,-1000000,1000000,100]], sim:'Continue or redeploy calculator',
+ exercises:[['If past spend doubles but every future amount stays the same, what changes about the choice?',['Continue becomes better','Redeploy remains $2,000 better','Both become equal'],1,'The past spend is unrecoverable under either choice. The future difference is unchanged.'],['A forecasted 20% downside occurs after a sensible decision. What should your review assess?',['Only the realized loss','Whether the assumptions, alternatives, and risk limits were sound at the time','Whether to avoid every similar bet'],1,'Evaluate the process against the information available when you acted, then incorporate the new outcome as evidence.']],
+ link:['Nobel Prize · Kahneman’s prize lecture','https://www.nobelprize.org/prizes/economic-sciences/2002/kahneman/lecture/']
+}
+];
+const currency = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const usd = n => currency.format(n);
+const pct = n => (n * 100).toFixed(1) + '%';
+const result = (headline, detail) => '<strong>'+headline+'</strong>'+detail;
+function simulate(i, [a,b,c,d], random = Math.random) {
+  switch(i) {
+    case 0: {
+      const none = (1-a/100)**b;
+      return result(pct(1-none)+' chance of at least one win',pct(none)+' chance of zero wins · Expected wins '+(a*b/100).toFixed(2));
+    }
+    case 1: {
+      const ev = a/100*b-(1-a/100)*c;
+      return result(usd(ev)+' expected net payoff',b+c ? pct(c/(b+c))+' break-even success chance' : 'Both outcomes have zero payoff.');
+    }
+    case 2: {
+      const truePositive = a*b/10000;
+      const falsePositive = (100-a)*c/10000;
+      const flagged = truePositive+falsePositive;
+      return flagged ? result(pct(truePositive/flagged)+' chance of a true winner after a flag',pct(truePositive)+' true positives and '+pct(falsePositive)+' false positives across all pilots.') : result('Posterior undefined','The signal never flags under these assumptions.');
+    }
+    case 3: {
+      const trials = 5000;
+      let breaches = 0, ending = 0;
+      for (let trial=0;trial<trials;trial++) {
+        let cash = a, breach = cash<=b;
+        for (let month=0;month<d;month++) {
+          cash += random()<c/100 ? 8000 : -12000;
+          breach ||= cash<=b;
+        }
+        breaches += Number(breach);
+        ending += cash;
+      }
+      return result(pct(breaches/trials)+' estimated floor breach risk',breaches.toLocaleString()+' of 5,000 paths reached the floor · Mean modeled ending cash '+usd(ending/trials)+'.');
+    }
+    case 4: {
+      const fraction = Math.max(0,(b*a/100-(1-a/100))/b);
+      return result(usd(fraction*c*d/100)+' modeled stake',pct(fraction)+' full Kelly · '+pct(fraction*d/100)+' of capital at the chosen fraction.');
+    }
+    case 5: {
+      const hh = a>=b, hc = c>=d && b>=a, cc = d>=c;
+      const cell = (left,right,nash) => '<td class="'+(nash?'equilibrium':'')+'">'+left+', '+right+(nash?' ✓':'')+'</td>';
+      const names = [hh?'Hold/Hold':'',hc?'Hold/Cut and Cut/Hold':'',cc?'Cut/Cut':''].filter(Boolean);
+      return result(names.length ? names.join(' · ') : 'No pure equilibrium','Payoffs in $k (you, rival). ✓ marks a pure Nash equilibrium.<table><thead><tr><th scope="col">You / Rival</th><th scope="col">Hold</th><th scope="col">Cut</th></tr></thead><tbody><tr><th scope="row">Hold</th>'+cell(a,a,hh)+cell(c,b,hc)+'</tr><tr><th scope="row">Cut</th>'+cell(b,c,hc)+cell(d,d,cc)+'</tr></tbody></table>');
+    }
+    case 6: {
+      if (b>a || d>c) return result('Check conversion totals','Conversions must be at or below visitor counts.');
+      const p=b/a, q=d/c, lift=q-p;
+      const pp = n => (n*100).toFixed(2)+' pp';
+      if (Math.min(b,a-b,d,c-d)<10) return result(pp(lift)+' observed lift','Approximate interval omitted because one group has fewer than 10 conversions or non-conversions.');
+      const moe=1.96*Math.sqrt(p*(1-p)/a+q*(1-q)/c);
+      return result(pp(lift)+' observed lift','Approximate 95% interval '+pp(lift-moe)+' to '+pp(lift+moe)+' · A '+pct(p)+' · B '+pct(q));
+    }
+    case 7: {
+      const noInfo=Math.max(0,a/100*b-(1-a/100)*c);
+      const evpi=a/100*b-noInfo;
+      return result(usd(evpi)+' value of perfect information',usd(noInfo)+' best expected payoff today · '+usd(evpi-d)+' incremental value after fee if information is perfect.');
+    }
+    case 8: {
+      const first=(a/100-b)**2, second=(c/100-d)**2;
+      return result(((first+second)/2).toFixed(3)+' mean Brier score','Event 1 '+first.toFixed(3)+' · Event 2 '+second.toFixed(3)+' · Lower scores are better over the same events.');
+    }
+    case 9: {
+      const advantage=b-c-d;
+      return result(advantage===0?'Both options have equal modeled value':(advantage>0?'Continue':'Redeploy')+' leads by '+usd(Math.abs(advantage)),'Continue '+usd(b-c)+' · Redeploy '+usd(d)+' · '+usd(a)+' past spend excluded from both options.');
+    }
+  }
+}
+const $ = selector => document.querySelector(selector);
+const key = 'decision-lab-v1';
+const emptyState = () => ({complete:[], answers:{}, journals:[], started:false});
+let state = emptyState();
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved && Array.isArray(saved.complete) && Array.isArray(saved.journals) && saved.answers) state = saved;
+  localStorage.setItem(key,JSON.stringify(state));
+} catch { $('#storage-warning').hidden = false; }
+function save() {
+  try { localStorage.setItem(key,JSON.stringify(state)); }
+  catch { $('#storage-warning').hidden = false; }
+}
+const esc = value => String(value ?? '').replace(/[&<>"']/g, letter => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[letter]));
+const nav = [['dashboard','Dashboard','▦'],['academy','Academy','▤'],['lab','Simulation Lab','◈'],['cases','Business Cases','▣'],['training','Training Ground','◎'],['journal','Decision Journal','▱']];
+const sections = [['learn','Lesson'],['case','Business case'],['simulate','Simulation'],['practice','Practice'],['read','Further reading']];
+const routes = {academy:'learn',lab:'simulate',cases:'case',training:'practice'};
+const tabRoutes = {learn:'academy',read:'academy',case:'cases',simulate:'lab',practice:'training'};
+let editing = null;
+const caseNotes = {};
+const revealed = new Set();
+const modelInputs = {};
+const tile = (icon,color) => '<span class="tile '+color+'" aria-hidden="true">'+icon+'</span>';
+const moduleURL = (i, section='learn') => '#module/'+(i+1)+'/'+section;
+const progress = () => state.complete.length;
+function navRender(page) {
+  $('#nav').innerHTML = nav.map(([id,label,icon]) => '<a href="#'+id+'" '+(page===id?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+label+'</a>').join('');
+  $('#location').textContent = nav.find(([id]) => id===page)?.[1] || 'Academy';
+  $('#side-progress').innerHTML = '<strong>Course progress</strong><p class="small">'+progress()+' of 10 modules complete</p><progress class="bar" aria-label="Course progress" max="10" value="'+progress()+'"></progress>';
+}
+function grid(section='learn') {
+  return '<div class="grid">'+curriculum.map((m,i) => {
+    const title = section==='case' ? m.caseTitle : section==='simulate' ? m.sim : m.title;
+    const category = section==='case' ? m.domain : m.category;
+    return '<a class="card" href="'+moduleURL(i,section)+'"><div class="cardtop">'+tile(m.icon,m.color)+'<small>'+category+'</small></div><h3>'+title+'</h3><p>'+m.hook+'</p><div class="cardfoot"><small>'+(section==='practice'?'2 exercises':section==='learn'?m.time+' min':m.title)+'</small><small class="'+(state.complete.includes(i)?'done':'')+'">'+(state.complete.includes(i)?'✓ Complete':'Open')+'</small></div></a>';
+  }).join('')+'</div>';
+}
+function dashboard() {
+  const next = curriculum.findIndex((_,i)=>!state.complete.includes(i));
+  const correct = Object.values(state.answers).filter(answer=>answer.correct).length;
+  const metric = (icon,color,n,label) => '<div class="metric">'+tile(icon,color)+'<div><strong>'+n+'</strong><small>'+label+'</small></div></div>';
+  return '<section class="hero"><div class="hero-chart" aria-hidden="true"><div class="orbit"></div><div class="orbit"></div><div class="orbit"></div><div class="nucleus"></div><div class="electron"></div><div class="electron two"></div></div><div class="hero-copy"><span class="kicker">Decision science for founders</span><h1>Make better calls<br>under uncertainty.</h1><p>Practice the math behind pricing, hiring, growth bets, and protecting your agency’s runway.</p><a class="button" href="'+(next<0?'#academy':moduleURL(next))+'">'+(next<0?'Review the curriculum':state.started?'Continue learning':'Start learning')+'</a></div></section>'+
+  '<div class="metrics">'+metric('▤','green',progress()+'/10','Modules complete')+metric('◎','violet',correct+'/20','Exercises correct')+metric('▱','blue',state.journals.length,'Journal entries')+'</div>'+
+  '<section><div class="head"><div><h2>Learning path</h2><p>Ten modules in 15–20 minute sessions.</p></div><a class="button ghost" href="#academy">Academy</a></div>'+grid()+'</section>';
+}
+const sectionIntro = {
+ academy:['Academy','Work through ten modules in order, or start with a decision you’re facing now.'],
+ lab:['Simulation Lab','Change the assumptions and see how the result moves. All data is hypothetical.'],
+ cases:['Business Cases','Make the call before comparing it with the worked analysis.'],
+ training:['Training Ground','Solve two short problems per module, with explanations after each answer.']
+};
+function listing(page) {
+  const [title,intro] = sectionIntro[page];
+  return '<h1 class="page-title">'+title+'</h1><p class="intro">'+intro+'</p>'+grid(routes[page]);
+}
+function modulePage(i, section) {
+  const m=curriculum[i];
+  let body='';
+  if (section==='learn') {
+    body='<section class="panel"><h2>How it works</h2>'+m.theory.map(p=>'<p>'+p+'</p>').join('')+'<div class="formula"><strong>'+m.formula+'</strong>'+m.meaning+'</div><div class="row"><a class="button" href="'+moduleURL(i,'case')+'">Work the case</a></div></section>';
+  }
+  if (section==='case') {
+    body='<section class="panel"><span class="kicker">'+m.domain+' · Hypothetical</span><h2>'+m.caseTitle+'</h2><p>'+m.situation+'</p><label class="field">What would you do, and what would change your mind?<textarea id="case-note" placeholder="Write down your reasoning before revealing the analysis.">'+esc(caseNotes[i])+'</textarea></label><button type="button" id="reveal" aria-expanded="'+revealed.has(i)+'" aria-controls="case-analysis">'+(revealed.has(i)?'Hide worked analysis':'Reveal worked analysis')+'</button><div class="case-reveal" id="case-analysis" '+(revealed.has(i)?'':'hidden')+'><h3>Worked analysis</h3><p>'+m.caseAnalysis+'</p><a class="button secondary" href="'+moduleURL(i,'simulate')+'">Try the model</a></div></section>';
+  }
+  if (section==='simulate') {
+    body='<section class="panel"><h2>'+m.sim+'</h2><p>'+m.meaning+'</p><form id="sim-form"><div class="fields">'+m.fields.map(([label,value,min,max,step],j)=>'<label>'+label+'<input type="number" required name="input'+j+'" value="'+(modelInputs[i]?.[j] ?? value)+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>').join('')+'</div><div class="actions"><button type="submit">'+(i===3?'Run 5,000 paths':'Calculate')+'</button><button type="button" id="reset-model" class="ghost">Reset inputs</button></div></form><div id="sim-result" class="result" aria-live="polite"></div></section>';
+  }
+  if (section==='practice') {
+    body=m.exercises.map(([question,choices,correct,explanation],j)=>{
+      const saved=state.answers[i+'-'+j];
+      return '<section class="panel"><span class="kicker">'+(j?'Apply it':'Check your intuition')+'</span><h2>'+question+'</h2><div class="answers" data-exercise="'+j+'">'+choices.map((choice,k)=>'<button type="button" class="ghost" data-choice="'+k+'" aria-pressed="'+(saved?.choice===k)+'">'+choice+'</button>').join('')+'</div><div id="feedback-'+j+'" class="feedback" aria-live="polite">'+(saved?'<strong>'+(saved.correct?'Correct.':'Try again.')+'</strong> '+explanation:'')+'</div></section>';
+    }).join('');
+  }
+  if (section==='read') body='<section class="panel"><h2>Read the source</h2><p>Use the source to revisit the assumptions behind the model. Then change one assumption in the simulation and explain the effect in your own words.</p><p><a href="'+m.link[1]+'" target="_blank" rel="noopener noreferrer">'+m.link[0]+'</a></p></section>';
+  return '<div class="detail"><a class="back" href="#'+tabRoutes[section]+'">Back to '+nav.find(([name])=>name===tabRoutes[section])[1]+'</a><span class="kicker">Module '+(i+1)+' of 10 · '+m.time+' min</span><h1 class="page-title">'+m.title+'</h1><p class="intro">'+m.hook+'</p><nav class="section-tabs" aria-label="Module sections">'+sections.map(([id,label])=>'<a '+(id===section?'aria-current="page"':'')+' href="'+moduleURL(i,id)+'">'+label+'</a>').join('')+'</nav>'+body+'<div class="row"><button id="complete" class="'+(state.complete.includes(i)?'secondary':'ghost')+'" aria-pressed="'+state.complete.includes(i)+'">'+(state.complete.includes(i)?'✓ Completed · Undo':'Mark module complete')+'</button>'+(i<9?'<a class="button ghost" href="'+moduleURL(i+1)+'">Next module</a>':'<a class="button ghost" href="#dashboard">Dashboard</a>')+'</div></div>';
+}
+function bindModule(i, section) {
+  $('#complete').onclick = event => {
+    const already=state.complete.includes(i);
+    state.complete=already ? state.complete.filter(id=>id!==i) : [...state.complete,i];
+    save();
+    navRender(tabRoutes[section]);
+    event.currentTarget.textContent=already?'Mark module complete':'✓ Completed · Undo';
+    event.currentTarget.className=already?'ghost':'secondary';
+    event.currentTarget.setAttribute('aria-pressed',String(!already));
+  };
+  if (section==='case') {
+    $('#case-note').oninput=event=>caseNotes[i]=event.target.value;
+    $('#reveal').onclick=event=>{
+      const open=!revealed.has(i);
+      if(open) revealed.add(i); else revealed.delete(i);
+      $('#case-analysis').hidden=!open;
+      event.currentTarget.setAttribute('aria-expanded',String(open));
+      event.currentTarget.textContent=open?'Hide worked analysis':'Reveal worked analysis';
+    };
+  }
+  if (section==='simulate') {
+    const form=$('#sim-form');
+    const run=()=>{
+      const values=[...form.querySelectorAll('input')].map(input=>input.valueAsNumber);
+      modelInputs[i]=values;
+      $('#sim-result').innerHTML=simulate(i,values);
+    };
+    form.onsubmit=event=>{event.preventDefault();run();};
+    $('#reset-model').onclick=()=>{
+      [...form.querySelectorAll('input')].forEach((input,j)=>input.value=curriculum[i].fields[j][1]);
+      run();
+    };
+    run();
+  }
+  if (section==='practice') {
+    document.querySelectorAll('[data-choice]').forEach(button=>button.onclick=()=>{
+      const j=Number(button.parentElement.dataset.exercise), choice=Number(button.dataset.choice);
+      const [, ,answer,explanation]=curriculum[i].exercises[j];
+      const correct=choice===answer;
+      state.answers[i+'-'+j]={choice,correct};
+      save();
+      button.parentElement.querySelectorAll('button').forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
+      $('#feedback-'+j).innerHTML='<strong>'+(correct?'Correct.':'Try again.')+'</strong> '+explanation;
+    });
+  }
+}
+const journalFields = [
+ ['title','Decision','text','Hire a senior media buyer or reserve contractor capacity?',true],
+ ['options','Alternatives and chosen action','textarea','What are the options, including waiting? What will you do?',true],
+ ['reason','Evidence, assumptions, and stop rule','textarea','What evidence supports the choice? What would make you reverse course?',true],
+ ['forecast','Forecast and resolution rule','text','Sign one retainer by the review date. Count only signed agreements.'],
+ ['probability','Forecast probability (%)','number','0–100'],
+ ['review','Review date','date',''],
+ ['outcome','Observed outcome and lessons','textarea','What happened? How sound was the process given what you knew then?']
+];
+function journal() {
+  const active=state.journals.find(item=>item.id===editing);
+  return '<div class="detail"><span class="kicker">Apply it to your business</span><h1 class="page-title">Decision Journal</h1><p class="intro">Record your reasoning before acting. Revisit it when the outcome is known.</p><section class="panel"><h2>'+(active?'Edit decision':'New decision')+'</h2><form id="journal-form">'+journalFields.map(([name,label,type,placeholder,req])=>{
+    const val=esc(active?.[name]);
+    const attributes=' name="'+name+'" placeholder="'+esc(placeholder)+'" '+(req?'required ':'')+(type==='number'?'min="0" max="100" step="1"':'');
+    return '<label class="field">'+label+(req?'':' (optional)')+(type==='textarea'?'<textarea maxlength="4000"'+attributes+'>'+val+'</textarea>':'<input type="'+type+'" maxlength="250" value="'+val+'"'+attributes+'>')+'</label>';
+  }).join('')+'<div class="actions"><button type="submit">Save decision</button>'+(active?'<button type="button" class="ghost" id="cancel-edit">Cancel</button>':'')+'</div></form></section><section aria-labelledby="saved-heading"><div class="head"><h2 id="saved-heading">Saved decisions</h2></div>'+
+  (state.journals.length?state.journals.map(item=>'<article class="panel"><span class="kicker">'+(item.outcome?'Outcome recorded':'Open decision')+'</span><h3>'+esc(item.title)+'</h3>'+journalFields.slice(1).filter(([name])=>item[name]!=='' && item[name]!=null).map(([name,label])=>'<p class="preserve"><strong>'+label+'</strong><br>'+esc(item[name])+(name==='probability'?'%':'')+'</p>').join('')+'<div class="actions"><button class="secondary" data-edit="'+esc(item.id)+'">Edit or review</button><button class="ghost" data-delete="'+esc(item.id)+'">Delete</button></div></article>').join(''):'<p class="small">Your saved decisions will appear here.</p>')+'</section></div>';
+}
+function bindJournal() {
+  $('#journal-form').onsubmit=event=>{
+    event.preventDefault();
+    const data=Object.fromEntries([...new FormData(event.currentTarget)].map(([name,value])=>[name,value.trim()]));
+    for (const [name,,, ,required] of journalFields) {
+      if (required && !data[name]) {
+        const field=event.currentTarget.elements[name];
+        field.setCustomValidity('Enter a value beyond blank spaces.');
+        field.reportValidity();
+        field.oninput=()=>field.setCustomValidity('');
+        return;
+      }
+    }
+    const item={...data,id:editing || (globalThis.crypto?.randomUUID?.() ?? String(Date.now()))};
+    state.journals=editing ? state.journals.map(old=>old.id===editing?item:old) : [item,...state.journals];
+    editing=null;
+    save();
+    render(false);
+    $('#saved-heading').tabIndex=-1;
+    $('#saved-heading').focus();
+  };
+  const cancel=$('#cancel-edit');
+  if(cancel) cancel.onclick=()=>{editing=null;render(false);$('#journal-form input').focus();};
+  document.querySelectorAll('[data-edit]').forEach(button=>button.onclick=()=>{
+    editing=button.dataset.edit;
+    render(false);
+    $('#journal-form input').focus();
+  });
+  document.querySelectorAll('[data-delete]').forEach(button=>button.onclick=()=>{
+    if(!window.confirm('Delete this journal entry?')) return;
+    if(editing===button.dataset.delete) editing=null;
+    state.journals=state.journals.filter(item=>item.id!==button.dataset.delete);
+    save();
+    render(false);
+    $('#saved-heading').tabIndex=-1;
+    $('#saved-heading').focus();
+  });
+}
+function render(moveFocus=true) {
+  const hash=location.hash.slice(1);
+  const match=/^module\/(10|[1-9])\/(learn|case|simulate|practice|read)$/.exec(hash);
+  const section=match?.[2];
+  const page=section ? tabRoutes[section] : nav.some(([id])=>id===hash)?hash:'dashboard';
+  navRender(page);
+  const main=$('#main');
+  if(match) {
+    const i=Number(match[1])-1;
+    if(!state.started){state.started=true;save();}
+    main.innerHTML=modulePage(i,section);
+    bindModule(i,section);
+  } else if(page==='journal') {
+    main.innerHTML=journal();
+    bindJournal();
+  } else {
+    main.innerHTML=page==='dashboard'?dashboard():listing(page);
+  }
+  if(moveFocus){window.scrollTo(0,0);main.focus({preventScroll:true});}
+}
+window.addEventListener('hashchange',()=>render());
+render(false);
+
+</script></body></html>
