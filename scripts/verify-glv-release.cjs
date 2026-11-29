@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const routePath = (route, file) => path.join(root, 'public', route, file);
@@ -11,6 +12,19 @@ const fail = (message) => {
   console.error(`GLV release guard failed: ${message}`);
   process.exit(1);
 };
+
+// Every production build, including data-only releases, preserves these MAD fixes.
+for (const route of ['glv-meta-ads', 'glv-meta-ads-v2']) {
+  const html = fs.readFileSync(routePath(route, 'index.html'), 'utf8');
+  const chartOptions = html.match(/const CHART_METRIC_OPTIONS = \[([^\]]+)\]/)?.[1] || '';
+  if (!chartOptions.includes("'lp2co'")) fail(`${route} chart options must include LP → Checkout`);
+  if (!html.includes('/glv-meta-ads/shared-ui.js?v=zero-axis-20261128')) {
+    fail(`${route} must load the zero-axis shared UI revision`);
+  }
+}
+const chartDefaults = { defaults: { scales: { linear: {} } } };
+vm.runInNewContext(fs.readFileSync(routePath('glv-meta-ads', 'shared-ui.js'), 'utf8'), { Chart: chartDefaults });
+if (chartDefaults.defaults.scales.linear.min !== 0) fail('MAD numeric axes must start at zero');
 
 const canonicalBytes = fs.readFileSync(routePath('glv', 'glv_dashboard.json'));
 if (fs.existsSync(path.join(root, 'public', 'glv-2'))) {
