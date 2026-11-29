@@ -2,25 +2,158 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="A practical decision science course for agency founders."><title>Decision Lab</title>
 <style>
-:root{color-scheme:light;--ink:#172126;--muted:#526267;--line:#e3e9e7;--paper:#fff;--bg:#f5f7f6;--accent:#17614f;--mint:#c9f5df;--dark:#102b27;--shadow:0 2px 5px #17372e06;font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}a{color:var(--accent)}button,input,textarea{font:inherit}a,button{-webkit-tap-highlight-color:transparent}button,.button{border:0;border-radius:9px;padding:.62rem 1rem;font-weight:680;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--accent);color:white}button:hover,.button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #4787c9;outline-offset:3px}.secondary{background:#edf3f0;color:#19453a}.ghost{background:white;color:var(--ink);border:1px solid var(--line)}.layout{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}.sidebar{background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;height:100vh;position:sticky;top:0;padding:29px 18px 18px}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);margin:0 8px 44px;font-size:1.15rem;font-weight:790;letter-spacing:-.035em}.mark{background:#175342;color:#c9f5df;border-radius:10px;width:35px;height:35px;display:grid;place-items:center;font-size:23px}.nav-label{font-size:.72rem;font-weight:800;letter-spacing:.13em;color:#667573;margin:0 11px 9px}.nav{display:grid;gap:4px}.nav a{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:9px;color:#41514f;text-decoration:none;font-size:.9rem;font-weight:620}.nav a[aria-current]{color:#135443;background:#e5f3ed;font-weight:760}.nav a:hover{background:#edf3f0}.nav-icon{width:20px;text-align:center;font-size:1.08rem}.side-progress{margin-top:auto;background:#f5f8f6;border:1px solid var(--line);border-radius:13px;padding:14px}.side-progress p{margin:4px 0 10px}.bar{display:block;width:100%;height:7px;appearance:none;border:0;border-radius:99px;overflow:hidden;background:#dde5e1}.bar::-webkit-progress-bar{background:#dde5e1}.bar::-webkit-progress-value{background:#329172}.bar::-moz-progress-bar{background:#329172}.top{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;color:var(--muted);font-size:.88rem;font-weight:650}.top .local{display:flex;align-items:center;gap:8px}.local::before{content:'';width:7px;height:7px;background:#329172;border-radius:50%}.wrap{max-width:1320px;margin:auto;padding:33px 34px 48px}.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--dark);border-radius:18px;color:#fff;padding:38px 40px;min-height:294px;display:flex;align-items:center}.hero-copy{max-width:600px;position:relative;z-index:1}.kicker{display:block;text-transform:uppercase;font-size:.73rem;letter-spacing:.14em;font-weight:810;color:var(--accent);margin-bottom:9px}.hero .kicker{color:#a6e6cc}.hero h1{font-size:clamp(2.35rem,4vw,3.65rem);line-height:1.03;letter-spacing:-.065em;margin:9px 0 13px}.hero p{margin:0 0 23px;color:#d4e6df;max-width:390px}.hero .button{background:#bcf1d6;color:#12372b}.hero-chart{position:absolute;inset:0 0 0 auto;width:47%;overflow:hidden;pointer-events:none;background:linear-gradient(90deg,#102b27,transparent 30%),repeating-linear-gradient(0deg,transparent 0 37px,#89c9ad24 38px 39px),repeating-linear-gradient(90deg,transparent 0 37px,#89c9ad24 38px 39px)}.orbit{position:absolute;border:1px solid #98e8c36b;border-radius:50%;width:360px;height:112px;top:47%;left:49%;transform:translate(-50%,-50%) rotate(-29deg)}.orbit:nth-child(2){transform:translate(-50%,-50%) rotate(29deg);border-style:dashed}.orbit:nth-child(3){transform:translate(-50%,-50%) rotate(90deg)}.nucleus{position:absolute;top:47%;left:49%;width:20px;height:20px;border:2px solid #b5f5d6;background:#4fac88;box-shadow:0 0 38px #82f6bf;border-radius:50%;transform:translate(-50%,-50%)}.electron{position:absolute;width:8px;height:8px;border-radius:100%;background:#aeedd0;top:29%;left:75%;box-shadow:0 0 12px #bbffdb}.electron.two{top:68%;left:29%;background:#7ec8ab}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 31px}.metric,.card,.panel{border:1px solid var(--line);border-radius:14px;background:white;box-shadow:var(--shadow)}.metric{padding:15px 17px;display:flex;gap:12px;align-items:center}.metric strong{display:block;font-size:1.2rem;line-height:1.2}.small,small{font-size:.83rem;color:var(--muted)}.head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:0 0 15px}.head h2,.page-title{margin:0;letter-spacing:-.04em;line-height:1.1}.head h2{font-size:1.65rem}.head p,.intro{margin:6px 0 0;color:var(--muted)}.page-title{font-size:clamp(2rem,5vw,3rem)}.intro{margin-bottom:24px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{display:flex;flex-direction:column;min-height:174px;padding:17px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}.card:hover{border-color:#7ab29e;transform:translateY(-2px)}.cardtop,.cardfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}.card h3{margin:11px 0 3px;letter-spacing:-.03em;font-size:1.08rem}.card p{color:var(--muted);font-size:.9rem;line-height:1.4;margin:0 0 14px}.cardfoot{margin-top:auto;border-top:1px solid #edf0ef;padding-top:9px}.tile{display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:9px;font-size:1.3rem;font-weight:700}.violet{color:#564198;background:#eee9fa}.green{color:#246750;background:#e2f2e8}.blue{color:#345a95;background:#e6effa}.orange{color:#8e4a27;background:#faeee4}.done{color:#17614f;font-weight:750}.detail{max-width:950px}.back{display:inline-block;margin-bottom:16px;font-size:.92rem;font-weight:700}.section-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:19px 0}.section-tabs a{padding:7px 13px;border-radius:8px;text-decoration:none;border:1px solid var(--line);background:white;font-size:.92rem;font-weight:650}.section-tabs a[aria-current]{background:#e1f2e9;border-color:#a9d0c0;color:#124c3d}.panel{padding:clamp(17px,3.5vw,30px);margin-bottom:14px}.panel h2,.panel h3{margin:0 0 10px;letter-spacing:-.025em;line-height:1.2}.panel p{margin:0 0 13px;max-width:74ch}.panel p:last-child{margin-bottom:0}.formula{margin:17px 0;background:#e9f5ef;border-left:4px solid #31866a;border-radius:7px;padding:13px 16px;overflow-wrap:anywhere}.formula strong{display:block;margin-bottom:5px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:13px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.fields label,.field{display:grid;gap:5px;font-size:.92rem;font-weight:670}.field{margin-bottom:12px}input,textarea{border:1px solid #b9c9c3;border-radius:8px;background:#fff;color:var(--ink);padding:9px 10px;width:100%;min-width:0}textarea{resize:vertical;min-height:75px}.result{min-height:80px;padding:14px 16px;border-radius:10px;background:#eef6f2;margin-top:15px;overflow:auto}.result strong{display:block;font-size:1.3rem;color:#174e40}.result table{border-collapse:collapse;margin:10px 0;width:100%;font-size:.9rem}.result td,.result th{border:1px solid #c5d9d0;text-align:center;padding:7px}.result .equilibrium{background:#c7edda;font-weight:760}.answers{display:grid;gap:7px;margin:10px 0}.answers button{justify-content:flex-start;text-align:left}.answers [aria-pressed=true]{border-color:#4a927c;background:#e9f4ee}.feedback{padding:10px 12px;border-radius:8px;background:#eef5f1}.feedback:empty{display:none}.preserve{white-space:pre-wrap;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap}.notice{margin:0;padding:8px 15px;background:#fff1df;color:#622f0b}.case-reveal{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.skip{position:absolute;left:5px;top:-100px;z-index:5;background:white;padding:8px}.skip:focus{top:5px}
-@media(max-width:1100px){.layout{grid-template-columns:195px minmax(0,1fr)}.wrap{padding:26px 22px 40px}.top{padding:0 22px}.hero-chart{opacity:.75}.orbit{width:290px}.grid{gap:10px}}
-@media(max-width:790px){.layout{display:block}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 14px}.brand{margin:0 0 10px}.nav-label,.side-progress,.top{display:none}.nav{display:flex;overflow-x:auto;gap:3px}.nav a{flex:none;padding:7px;font-size:.82rem;gap:4px}.nav-icon{width:15px}.wrap{padding:18px 15px 35px}.hero{padding:27px 23px;min-height:245px}.hero-chart{opacity:.28}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:470px){.hero-chart{width:62%;opacity:.25}.metrics{gap:5px;margin:11px 0 24px}.metric{padding:9px;display:block}.metric .tile{width:26px;height:26px;margin-bottom:4px;font-size:.94rem}.metric strong{font-size:1rem}.metric small{font-size:.73rem}.card{padding:12px;min-height:162px}.card h3{font-size:1rem}.card p{font-size:.84rem}.fields{grid-template-columns:1fr}.head{align-items:start}}
+:root{color-scheme:light;--ink:#172126;--muted:#526267;--line:#e3e9e7;--paper:#fff;--bg:#f5f7f6;--accent:#17614f;--mint:#c9f5df;--dark:#102b27;--shadow:0 2px 5px #17372e06;font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}a{color:var(--accent)}button,input,textarea{font:inherit}a,button{-webkit-tap-highlight-color:transparent}button,.button{border:0;border-radius:9px;padding:.62rem 1rem;font-weight:680;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--accent);color:white}button:hover,.button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #4787c9;outline-offset:3px}.secondary{background:#edf3f0;color:#19453a}.ghost{background:white;color:var(--ink);border:1px solid var(--line)}.kicker{display:block;text-transform:uppercase;font-size:.73rem;letter-spacing:.14em;font-weight:810;color:var(--accent);margin-bottom:9px}.card,.panel{border:1px solid var(--line);border-radius:14px;background:white;box-shadow:var(--shadow)}.small,small{font-size:.83rem;color:var(--muted)}.head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:0 0 15px}.head h2,.page-title{margin:0;letter-spacing:-.04em;line-height:1.1}.head h2{font-size:1.65rem}.head p,.intro{margin:6px 0 0;color:var(--muted)}.page-title{font-size:clamp(2rem,5vw,3rem)}.intro{margin-bottom:24px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{display:flex;flex-direction:column;min-height:174px;padding:17px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}.card:hover{border-color:#7ab29e;transform:translateY(-2px)}.cardtop,.cardfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}.card h3{margin:11px 0 3px;letter-spacing:-.03em;font-size:1.08rem}.card p{color:var(--muted);font-size:.9rem;line-height:1.4;margin:0 0 14px}.cardfoot{margin-top:auto;border-top:1px solid #edf0ef;padding-top:9px}.tile{display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:9px;font-size:1.3rem;font-weight:700}.violet{color:#564198;background:#eee9fa}.green{color:#246750;background:#e2f2e8}.blue{color:#345a95;background:#e6effa}.orange{color:#8e4a27;background:#faeee4}.done{color:#17614f;font-weight:750}.detail{max-width:950px}.back{display:inline-block;margin-bottom:16px;font-size:.92rem;font-weight:700}.section-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:19px 0}.section-tabs a{padding:7px 13px;border-radius:8px;text-decoration:none;border:1px solid var(--line);background:white;font-size:.92rem;font-weight:650}.section-tabs a[aria-current]{background:#e1f2e9;border-color:#a9d0c0;color:#124c3d}.panel{padding:clamp(17px,3.5vw,30px);margin-bottom:14px}.panel h2,.panel h3{margin:0 0 10px;letter-spacing:-.025em;line-height:1.2}.panel p{margin:0 0 13px;max-width:74ch}.panel p:last-child{margin-bottom:0}.formula{margin:17px 0;background:#e9f5ef;border-left:4px solid #31866a;border-radius:7px;padding:13px 16px;overflow-wrap:anywhere}.formula strong{display:block;margin-bottom:5px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:13px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.fields label,.field{display:grid;gap:5px;font-size:.92rem;font-weight:670}.field{margin-bottom:12px}input,textarea{border:1px solid #b9c9c3;border-radius:8px;background:#fff;color:var(--ink);padding:9px 10px;width:100%;min-width:0}textarea{resize:vertical;min-height:75px}.result{min-height:80px;padding:14px 16px;border-radius:10px;background:#eef6f2;margin-top:15px;overflow:auto}.result strong{display:block;font-size:1.3rem;color:#174e40}.result table{border-collapse:collapse;margin:10px 0;width:100%;font-size:.9rem}.result td,.result th{border:1px solid #c5d9d0;text-align:center;padding:7px}.result .equilibrium{background:#c7edda;font-weight:760}.answers{display:grid;gap:7px;margin:10px 0}.answers button{justify-content:flex-start;text-align:left}.answers [aria-pressed=true]{border-color:#4a927c;background:#e9f4ee}.feedback{padding:10px 12px;border-radius:8px;background:#eef5f1}.feedback:empty{display:none}.preserve{white-space:pre-wrap;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap}.notice{margin:0;padding:8px 15px;background:#fff1df;color:#622f0b}.case-reveal{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.skip{position:absolute;left:5px;top:-100px;z-index:5;background:white;padding:8px}.skip:focus{top:5px}
+
+/* The workspace uses a cool glass shell with high-contrast reading surfaces. */
+:root{
+  --ink:#19243d;--muted:#4c5870;--line:#a4b0cf66;
+  --paper:#f9faff;--bg:#b4bad5;--accent:#354d8b;
+  --shadow:0 8px 22px #1b2c5910;
+}
+body{
+  min-height:100vh;
+  background:radial-gradient(ellipse at 14% 15%,#efd6e3 0,transparent 48%),
+    linear-gradient(151deg,#bac5e1 5%,#b7bad6 46%,#929fc3);
+  background-attachment:fixed;
+  padding:clamp(10px,3vw,42px);
+}
+.layout{
+  max-width:1440px;margin:auto;border:1px solid #ffffffba;border-radius:28px;
+  background:#e4e8f5b8;overflow:hidden;
+  box-shadow:0 24px 65px #253c7340,0 1px 1px #ffffffb3 inset;
+}
+.sidebar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  padding:17px clamp(15px,3vw,34px);background:#f3f4fc9c;border-bottom:1px solid #fff;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:9px;color:#223256;text-decoration:none;
+  font-size:1.04rem;font-weight:800;letter-spacing:-.035em;white-space:nowrap;
+}
+.mark{
+  display:grid;place-items:center;width:34px;height:34px;border-radius:12px;
+  color:#fff;background:linear-gradient(140deg,#4469a9,#796baa);font-size:1.2rem;
+}
+.nav{
+  display:flex;gap:2px;align-items:center;max-width:100%;overflow-x:auto;
+  padding:4px;border:1px solid #ffffffa3;border-radius:30px;background:#dbe1f4;
+  scrollbar-width:thin;
+}
+.nav a{
+  color:#334365;text-decoration:none;white-space:nowrap;border-radius:25px;
+  padding:7px clamp(8px,1.15vw,16px);font-size:.84rem;font-weight:650;
+}
+.nav a:hover{background:#eef1fa}
+.nav a[aria-current]{background:#fff;color:#223557;box-shadow:0 2px 7px #23345e19}
+.nav-icon{display:none}
+.side-progress{color:#3b4d74;font-weight:700;font-size:.83rem;white-space:nowrap}
+.wrap{padding:clamp(16px,3vw,38px)}
+.overview{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:12px;
+  border-radius:24px;padding:clamp(18px,3vw,38px);
+  color:#fff;background:
+    radial-gradient(ellipse 80% 50% at 42% 114%,#d29eb6 0,transparent 94%),
+    radial-gradient(ellipse 62% 85% at 104% 57%,#cb8ba9b8 0,transparent 76%),
+    linear-gradient(139deg,#172c65 4%,#34528a 46%,#696b9b 76%,#425788);
+  box-shadow:0 10px 26px #37457733;
+}
+.hero{grid-row:span 2;display:flex;align-items:center;padding:9px 0}
+.hero .kicker{color:#e1e9ff}
+.hero h1{
+  margin:10px 0 14px;font-size:clamp(2rem,4.5vw,4.5rem);font-weight:690;
+  letter-spacing:-.065em;line-height:1.04;text-wrap:balance;
+}
+.hero h1 em{font-weight:460;color:#fce1ec}
+.hero p{max-width:33ch;margin:0 0 20px;color:#f0f3ff}
+button,.button{border-radius:999px}
+.hero .button{background:#fff;color:#243860}
+.glass{
+  border-radius:19px;border:1px solid #f3f3ff55;
+  background:linear-gradient(143deg,#ffffff2e,#f9e8ff19);
+  box-shadow:0 5px 17px #23396d25,inset 0 1px #ffffff2b;
+}
+.course-card{
+  min-width:0;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;min-height:169px;padding:clamp(13px,2vw,24px);
+}
+.course-card h2{font-size:1.06rem;margin:0;letter-spacing:-.02em}
+.course-card p{margin:2px 0 10px;color:#edf0ff;font-size:.88rem}
+.course-count{display:block;font-size:clamp(2rem,4vw,3.25rem);letter-spacing:-.075em;line-height:1}
+.course-count span{font-size:.54em;font-weight:500;letter-spacing:-.025em;color:#e9ebff;margin-left:3px}
+.progress-orbit{
+  flex:none;display:grid;place-items:center;width:clamp(70px,11vw,140px);aspect-ratio:1;
+  border:1px dashed #f7f3ffb5;border-radius:50%;padding:8px;
+}
+.progress-track{
+  display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;
+  background:conic-gradient(#ffe0ea 0%,#b8c9fc var(--completion),#ffffff39 var(--completion));
+}
+.progress-track span{
+  display:grid;place-items:center;width:83%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 42% 34%,#ece9ff,#9da9d7 35%,#384e88 75%);
+  box-shadow:inset 0 0 0 1px #ffffffa6,0 0 18px #3346779c;
+  font-size:clamp(1.15rem,3vw,2.25rem);color:#fff;text-shadow:0 0 11px #fff;
+}
+.overview-links{display:grid;gap:8px}
+.shortcut{
+  display:flex;align-items:center;gap:9px;padding:9px 13px;color:white;text-decoration:none;
+}
+.shortcut:hover{background:#ffffff3e}
+.shortcut-icon{font-size:1.24rem;width:22px;text-align:center}
+.shortcut strong,.shortcut small{display:block;line-height:1.25}
+.shortcut strong{font-size:.9rem}
+.shortcut small{color:#f0f1ff;margin-top:3px}
+.shortcut-count{margin-left:auto;font-size:.95rem;font-weight:750}
+.learning-path{margin-top:27px}
+.grid{gap:13px}
+.card,.panel{background:#f8f9ffdb;border-color:#fff;box-shadow:var(--shadow)}
+.card{min-height:162px;border-radius:18px}
+.card:hover{border-color:#788dbf}
+.cardfoot{border-color:#d8dff1}
+.violet{background:#ece5f9;color:#614891}
+.green{background:#dceafd;color:#345e96}
+.blue{background:#e0e7fa;color:#3b5698}
+.orange{background:#f5e4ee;color:#8a4267}
+.done{color:#215a68}
+.ghost,.section-tabs a{background:#f9faff;color:#303e64;border:1px solid #c3cce2}
+.secondary,.section-tabs a[aria-current],.feedback,.result{background:#e6ebfc;color:#253d77}
+.result strong{color:#253d77}
+.formula{background:#e9edfd;border-color:#727fb9}
+.answers [aria-pressed=true]{background:#e8eafb;border-color:#7585ba}
+input,textarea{border-color:#a9b5d1}
+@media(max-width:1050px){
+  .nav{order:3;width:100%;justify-content:center}
+}
+@media(max-width:730px){
+  .layout{border-radius:20px}
+  .nav{justify-content:flex-start}
+  .overview{grid-template-columns:1fr;border-radius:17px}
+  .hero{grid-row:auto;padding:3px 0 12px}
+  .course-card{min-height:108px}
+  .overview-links{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:440px){
+  .card{padding:12px;min-height:153px}
+  .card h3{font-size:.99rem}
+  .card p{font-size:.84rem}
+  .grid{gap:8px}
+  .overview-links{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  .head{align-items:start}
+}
 </style></head>
 <body>
 <a class="skip" href="#main" onclick="document.getElementById('main').focus();return false">Skip to content</a>
 <p class="notice" id="storage-warning" role="status" hidden>Browser storage is unavailable. Changes may be lost when you close or reload this page.</p>
 <div class="layout">
-<aside class="sidebar">
-<a class="brand" href="#dashboard"><span class="mark" aria-hidden="true">◈</span>Decision Lab</a>
-<p class="nav-label">WORKSPACE</p>
-<nav class="nav" id="nav" aria-label="Main navigation"></nav>
-<div class="side-progress" id="side-progress"></div>
-</aside>
-<div>
-<header class="top"><span id="location">Dashboard</span><span class="local">Browser-local workspace</span></header>
+<header class="sidebar">
+  <a class="brand" href="#dashboard"><span class="mark" aria-hidden="true">◈</span>Decision Lab</a>
+  <nav class="nav" id="nav" aria-label="Main navigation"></nav>
+  <div class="side-progress" id="side-progress"></div>
+</header>
 <main id="main" class="wrap" tabindex="-1"></main>
-</div>
 </div>
 <noscript>Decision Lab requires JavaScript to run lessons, models, and the journal.</noscript>
 <script>
@@ -240,8 +373,7 @@ const moduleURL = (i, section='learn') => '#module/'+(i+1)+'/'+section;
 const progress = () => state.complete.length;
 function navRender(page) {
   $('#nav').innerHTML = nav.map(([id,label,icon]) => '<a href="#'+id+'" '+(page===id?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+icon+'</span>'+label+'</a>').join('');
-  $('#location').textContent = nav.find(([id]) => id===page)?.[1] || 'Academy';
-  $('#side-progress').innerHTML = '<strong>Course progress</strong><p class="small">'+progress()+' of 10 modules complete</p><progress class="bar" aria-label="Course progress" max="10" value="'+progress()+'"></progress>';
+  $('#side-progress').innerHTML = '<span>'+progress()+'/10 complete</span>';
 }
 function grid(section='learn') {
   return '<div class="grid">'+curriculum.map((m,i) => {
@@ -253,10 +385,30 @@ function grid(section='learn') {
 function dashboard() {
   const next = curriculum.findIndex((_,i)=>!state.complete.includes(i));
   const correct = Object.values(state.answers).filter(answer=>answer.correct).length;
-  const metric = (icon,color,n,label) => '<div class="metric">'+tile(icon,color)+'<div><strong>'+n+'</strong><small>'+label+'</small></div></div>';
-  return '<section class="hero"><div class="hero-chart" aria-hidden="true"><div class="orbit"></div><div class="orbit"></div><div class="orbit"></div><div class="nucleus"></div><div class="electron"></div><div class="electron two"></div></div><div class="hero-copy"><span class="kicker">Decision science for founders</span><h1>Make better calls<br>under uncertainty.</h1><p>Practice the math behind pricing, hiring, growth bets, and protecting your agency’s runway.</p><a class="button" href="'+(next<0?'#academy':moduleURL(next))+'">'+(next<0?'Review the curriculum':state.started?'Continue learning':'Start learning')+'</a></div></section>'+
-  '<div class="metrics">'+metric('▤','green',progress()+'/10','Modules complete')+metric('◎','violet',correct+'/20','Exercises correct')+metric('▱','blue',state.journals.length,'Journal entries')+'</div>'+
-  '<section><div class="head"><div><h2>Learning path</h2><p>Ten modules in 15–20 minute sessions.</p></div><a class="button ghost" href="#academy">Academy</a></div>'+grid()+'</section>';
+  const shortcut = (url, icon, title, label, count) => `<a class="glass shortcut" href="#${url}"><span class="shortcut-icon" aria-hidden="true">${icon}</span><span><strong>${title}</strong><small>${label}</small></span><span class="shortcut-count">${count}</span></a>`;
+  const completion = progress()*10;
+  return `<div class="overview">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="kicker">Decision science for founders</span>
+        <h1>Make better calls<br><em>under uncertainty.</em></h1>
+        <p>Practice the math behind pricing, hiring, growth bets, and protecting your agency’s runway.</p>
+        <a class="button" href="${next<0?'#academy':moduleURL(next)}">${next<0?'Review the curriculum':state.started?'Continue learning':'Start learning'}</a>
+      </div>
+    </section>
+    <section class="glass course-card">
+      <div><h2>Course progress</h2><p>Modules completed</p><strong class="course-count">${progress()}<span>/10</span></strong></div>
+      <div class="progress-orbit" aria-hidden="true" style="--completion:${completion}%">
+        <div class="progress-track"><span>◈</span></div>
+      </div>
+    </section>
+    <div class="overview-links">
+      ${shortcut('training','◎','Training Ground','Exercises correct',correct+'/20')}
+      ${shortcut('journal','▱','Decision Journal','Saved decisions',state.journals.length)}
+    </div>
+  </div>
+  <section class="learning-path"><div class="head"><div><h2>Learning path</h2><p>Ten modules in 15–20 minute sessions.</p></div><a class="button ghost" href="#academy">Academy</a></div>${grid()}</section>`;
+
 }
 const sectionIntro = {
  academy:['Academy','Work through ten modules in order, or start with a decision you’re facing now.'],
