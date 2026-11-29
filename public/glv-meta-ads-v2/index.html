@@ -325,7 +325,7 @@ body{background:radial-gradient(circle at 84% -10%,rgba(91,183,242,.14),transpar
 <script src="/glv-meta-ads-v2/promo-concepts-ui.js?v=promo-spend-cohorts-20261110"></script>
 <link rel="stylesheet" href="/glv-meta-ads/promo-concepts.css?v=concept-total-color-20261014">
 <script src="/glv-meta-ads-v2/promo-format-ui.js?v=shared-ui-20261111"></script>
-<script src="/glv-meta-ads/shared-ui.js?v=shared-ui-20261111"></script>
+<script src="/glv-meta-ads/shared-ui.js?v=zero-axis-20261128"></script>
 <script src="/glv-meta-ads/presentation.js?v=shared-ui-20261111"></script>
 <script src="/glv-meta-ads/session-cache.js?v=ghost-reconciliation-20261103"></script>
 <script src="/glv-meta-ads/browser-extract.js?v=extract-20261125"></script>
@@ -774,7 +774,7 @@ const METRIC_REGISTRY = [
   {key:'frequency',label:'Frequency proxy',color:'#EF4444'},
 ];
 const METRIC_BY_KEY = Object.fromEntries(METRIC_REGISTRY.map(metric=>[metric.key,metric]));
-const CHART_METRIC_OPTIONS = ['spend','revenue','roas','lp','purchases','checkouts','cpa','cpm','lp2pur'].map(key=>METRIC_BY_KEY[key]);
+const CHART_METRIC_OPTIONS = ['spend','revenue','roas','lp','purchases','checkouts','cpa','cpm','lp2co','lp2pur'].map(key=>METRIC_BY_KEY[key]);
 const LEAD_CHART_METRIC_OPTIONS = ['leads','cpl','lp2lead'].map(key=>METRIC_BY_KEY[key]);
 const TRIAGE_METRIC_OPTIONS = METRIC_REGISTRY.filter(metric=>!['leads','cpl','lp2lead'].includes(metric.key));
 const TRIAGE_PRESETS = [

@@ -18,6 +18,8 @@ This repo is the `agenthic-lab` Vercel project that serves the GLV dashboard sur
 
 Release from a clean, reviewed checkout linked to `agenthic-lab` under the verified `tucmedia` scope. Prefer the Git-linked production deployment after merging the reviewed PR. Do not deploy unrelated changes from the dirty canonical checkout.
 
+MAD release completion requires the reviewed fixes to be committed and merged into `main`, then the canonical production deployment's Git SHA and deployed assets verified. A manual CLI deployment with uncommitted files is temporary, not a durable release: the daily data-refresh commit rebuilds the entire site from `main` and overwrites such changes. Preserve LP → Checkout in both chart option lists and zero minimums on every numeric chart axis. `verify:glv-release` enforces these contracts for every build, including data-only releases; `npm run qa:mad-charts` exercises the browser controls and axes.
+
 For an explicitly authorized CLI deployment from that clean checkout:
 
 ```bash

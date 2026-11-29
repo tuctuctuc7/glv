@@ -1,4 +1,7 @@
 /* V1-reference presentation shared by both MAD routes. */
+// Keep every numeric chart axis anchored at zero, including secondary line axes.
+// Fix the display domain only; signed reconciliation facts remain unchanged.
+Chart.defaults.scales.linear.min=0;
 function renderTab(tab){
   if(tab==='czsk-triage'){refreshTriageCharts();return;}
   if(tab==='czsk-promo'){renderPromoKPIs();refreshPromoCharts();renderPromoTable();return;}
