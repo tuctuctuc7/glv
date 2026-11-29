@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="A practical decision science course for agency founders."><title>Decision Lab</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#e7e9f6">
 <link rel="icon" type="image/png" sizes="32x32" href="/academy/decision-lab-assets/favicon.png">
 <link rel="apple-touch-icon" href="/academy/decision-lab-assets/icon-192.png">
@@ -252,10 +253,19 @@ input,textarea{border-color:#a9b5d1}
   .card{transition:none}
   .card:hover{transform:none}
 }
+
+html.installed-app{overscroll-behavior-y:contain}
+#pull-refresh{
+  position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top,0px));left:50%;
+  transform:translateX(-50%);padding:8px 16px;border-radius:999px;
+  background:#263865;color:white;font-size:.875rem;font-weight:700;
+  box-shadow:0 4px 18px #192b5940;pointer-events:none;white-space:nowrap;
+}
 </style></head>
 <body>
 <a class="skip" href="#main" onclick="document.getElementById('main').focus();return false">Skip to content</a>
 <p class="notice" id="storage-warning" role="status" hidden>Browser storage is unavailable. Changes may be lost when you close or reload this page.</p>
+<div id="pull-refresh" role="status" hidden></div>
 <div class="layout">
 <header class="sidebar">
   <div class="sidebar-content">
@@ -676,5 +686,66 @@ function render(moveFocus=true) {
 }
 window.addEventListener('hashchange',()=>render());
 render(false);
+
+if (navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+  document.documentElement.classList.add('installed-app');
+  const refreshStatus = $('#pull-refresh');
+  const threshold = 84;
+  let gesture = null;
+  let refreshing = false;
+
+  function showRefreshStatus(message) {
+    refreshStatus.hidden = !message;
+    refreshStatus.textContent = message;
+  }
+
+  function cancelPull() {
+    gesture = null;
+    if (!refreshing) showRefreshStatus('');
+  }
+
+  document.addEventListener('touchstart', event => {
+    cancelPull();
+    if (refreshing || window.scrollY > 1 || event.touches.length !== 1 ||
+        event.target.closest('input,textarea,button,select,nav,[contenteditable]')) return;
+    const touch = event.touches[0];
+    gesture = {id:touch.identifier,x:touch.clientX,y:touch.clientY,armed:false};
+  }, {passive:true});
+
+  document.addEventListener('touchmove', event => {
+    if (!gesture) return;
+    const touch = event.touches[0];
+    const dy = touch.clientY - gesture.y;
+    const dx = Math.abs(touch.clientX - gesture.x);
+    if (event.touches.length !== 1 || touch.identifier !== gesture.id ||
+        window.scrollY > 1 || dy < -6 || (dx > 10 && dx > dy)) {
+      cancelPull();
+      return;
+    }
+    if (dy <= 8 && refreshStatus.hidden) return;
+    if (event.cancelable) event.preventDefault();
+    gesture.armed = dy >= threshold;
+    showRefreshStatus(gesture.armed ? 'Release to refresh' : 'Pull to refresh');
+  }, {passive:false});
+
+  document.addEventListener('touchend', () => {
+    if (!gesture?.armed) {
+      cancelPull();
+      return;
+    }
+    gesture = null;
+    const draftFields = document.querySelectorAll('#journal-form input, #journal-form textarea, #case-note');
+    if ([...draftFields].some(field => field.value !== field.defaultValue)) {
+      showRefreshStatus('Save or finish your draft first');
+      window.setTimeout(() => { if (!gesture && !refreshing) showRefreshStatus(''); }, 2200);
+      return;
+    }
+    refreshing = true;
+    showRefreshStatus('Refreshing…');
+    if (typeof navigator.vibrate === 'function') navigator.vibrate(18);
+    window.setTimeout(() => location.reload(), 160);
+  }, {passive:true});
+  document.addEventListener('touchcancel', cancelPull, {passive:true});
+}
 
 </script></body></html>
