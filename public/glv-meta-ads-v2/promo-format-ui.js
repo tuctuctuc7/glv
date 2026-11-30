@@ -28,7 +28,7 @@ async function loadPromoFormats() {
 function refreshPromoFormats() {
   const section=document.getElementById('promo-format-section');if(!section)return;
   PROMO_FORMAT_CHART_KEYS.forEach(key=>{if(charts[key]){charts[key].destroy();delete charts[key];}});
-  const status=document.getElementById('promo-format-status');status.hidden=false;
+  const status=document.getElementById('promo-format-status');status.hidden=false;status.dataset.noticeSeverity=promoFormatError?'critical':'info';
   document.getElementById('promo-format-summary').textContent='';
   const body=document.querySelector('#promo-format-table tbody');body.innerHTML='';
   const unknown=document.getElementById('promo-format-unknown');unknown.innerHTML='';unknown.hidden=true;
@@ -44,17 +44,19 @@ function refreshPromoFormats() {
   if(!promoFormatPayload){status.textContent=promoFormatError?`Format data unavailable — ${promoFormatError}`:'Loading ad-level format facts…';return;}
   const range=promoFormatPayload.range;
   const freshnessWarning=promoHistoryWarning(promoFormatPayload,promoFormatError);
+  status.dataset.noticeSeverity=MadNoticePolicy.freshness(freshnessWarning);
   document.getElementById('promo-format-range').textContent=`${range.since} → ${range.until} · By promo · independent history`;
   if(!periods.length){status.textContent=(freshnessWarning?freshnessWarning+' ':'')+'No Promo ad activity in this history range.';status.classList.toggle('format-warning',Boolean(freshnessWarning));return;}
   const unknownRows=rows.filter(row=>row.format==='Unknown');
   const unknownCount=new Set(unknownRows.map(row=>row.ad_id)).size;
+  if(unknownCount)status.dataset.noticeSeverity='critical';
   const ghostCount=periods.filter(p=>PromoFormat.hasFinancialContribution(p.formats.Ghost)).length;
   status.textContent=unknownCount?`Unknown: ${unknownCount} ads retained in totals and shares. Review unmapped or conflicting labels below.`:`All ${new Set(rows.filter(row=>!row.is_ghost).map(row=>row.ad_id)).size} activity-bearing ads classified. Carryover purchases included.`;
   if(rows.some(row=>row.is_ghost))status.textContent+=' Small or unpaired Ghost adjustments may be hidden; signed residuals remain in totals.';
   if(ghostCount)status.textContent+=' Ghost creative — pending Meta reconciliation. Signed campaign/day residuals; negative values are reconciliation adjustments, not observed creatives, concepts or assets.';
   if(freshnessWarning)status.textContent=freshnessWarning+' '+status.textContent;
   status.classList.toggle('format-warning',unknownCount>0||Boolean(freshnessWarning));
-  status.hidden=unknownCount===0&&!freshnessWarning&&!ghostCount;
+  status.hidden=false;
   document.getElementById('promo-format-summary').textContent=(unknownCount||freshnessWarning?'':status.textContent+' ')+(omitted?`${omitted} no-delivery periods hidden from both charts and table; their carryover remains in raw history, not reassigned.`:'');
   const formats=PromoFormat.FORMATS.filter(format=>(format!=='Unknown'||unknownCount)&&(format!=='Ghost'||ghostCount));
   const formatLabel=format=>format==='Ghost'?'Ghost creative — pending Meta reconciliation':format;

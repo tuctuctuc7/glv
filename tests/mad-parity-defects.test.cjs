@@ -3,8 +3,8 @@ const campaign='TUC_035_CZSK_WL_Kristyna',adset='Set_befit_over40',ad='ActionKat
 function ui(version){
  const html=fs.readFileSync(path.join(__dirname,`../public/${version}/index.html`),'utf8');
  const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
- const warning={hidden:true,innerHTML:''};
- const ctx=vm.createContext({GlvWlReport:require(`../public/${version}/wl-report.js`),PromoFormat:require('../public/glv-meta-ads/promo-format.js'),document:{getElementById:()=>({querySelector:()=>warning})},escapeHtml:s=>s,adCreatives:[],filterTabRows:(_t,rows)=>rows,getPromoDailyRows:()=>[],periodRows:r=>r,byDateGroup:()=>[]});
+ const warning={hidden:true,innerHTML:'',dataset:{}};
+ const ctx=vm.createContext({GlvWlReport:require(`../public/${version}/wl-report.js`),PromoFormat:require('../public/glv-meta-ads/promo-format.js'),document:{getElementById:()=>({dataset:{},querySelector:()=>warning})},escapeHtml:s=>s,adCreatives:[],filterTabRows:(_t,rows)=>rows,getPromoDailyRows:()=>[],periodRows:r=>r,byDateGroup:()=>[]});
  vm.runInContext(`let wlInfluencerBreakdown=true;${slice('const PROMO_GROUPS','function getCampaignColor')}${slice('function aggregate(','function metricForSort')}${slice('function byPromoGroup','function byDate(rows')}`,ctx);
  return {ctx,warning,html};
 }
@@ -18,7 +18,7 @@ for(const version of ['glv-meta-ads','glv-meta-ads-v2']){
   vm.runInContext("validateWlBreakdown();renderCreatorWarning('czsk')",ctx);
   assert.equal(vm.runInContext('wlBreakdownActive()',ctx),true);
   assert.equal(vm.runInContext('promoPresentationKey(facts[0])',ctx),'wl-actionkate');
-  assert.equal(warning.hidden,false);
+  assert.equal(warning.hidden,false);assert.equal(warning.dataset.noticeSeverity,'info');
   for(const s of [campaign,adset,ad,'Kristyna','befit_over40','ActionKate'])assert.ok(warning.innerHTML.includes(s),s);
   assert.match(warning.innerHTML,/correct|align/i);assert.doesNotMatch(warning.innerHTML,/No creator assumed/);
   const rows=report.normalize([{id:'synthetic',campaign_id:'35',campaign_name:campaign,adset_name:adset,name:ad,partnership:{status:'verified_positive',reason:'sponsor_metadata',evidence:['facebook_branded_content.sponsor_page_id']},amount_spent:1,'action_values:omni_purchase':2,'actions:omni_purchase':1}]);

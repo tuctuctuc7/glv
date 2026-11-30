@@ -20,7 +20,7 @@ test('duplicate and malformed real inputs remain explicit validation failures, n
  }
 });
 test('global warnings keep actionable exact names but never reconciliation information',()=>{
- const ctx=ui(),warning={hidden:false,innerHTML:''};
+ const ctx=ui(),warning={hidden:false,innerHTML:'',dataset:{}};
  Object.assign(ctx,{document:{getElementById:()=>({querySelector:()=>warning})},adCreatives:[],escapeHtml:s=>s,filterTabRows:(_tab,rows)=>rows,getTabBaseRows:()=>[
  {name:'TUC_035_CZSK_CBO_Sales_WL',adsetName:'AS13_Purchase_Videos_WL_KPI'},
  {name:'TUC_035_CZSK_CBO_Sales_WL',isGhost:true,spend:-10,revenue:-10}
@@ -33,7 +33,7 @@ test('global warnings keep actionable exact names but never reconciliation infor
  vm.runInContext("renderCreatorWarning('czsk')",ctx);assert.equal(warning.hidden,true);assert.equal(warning.innerHTML,'');
 });
 test('creator visibility includes non-financial residuals only in a valid requested split',()=>{
- const ctx=ui();Object.assign(ctx,{document:{getElementById:()=>({})},escapeHtml:s=>s,getPromoDailyRows:()=>[],periodRows:rows=>rows,byDateGroup:()=>[]});
+ const ctx=ui();Object.assign(ctx,{document:{getElementById:()=>({dataset:{}})},escapeHtml:s=>s,getPromoDailyRows:()=>[],periodRows:rows=>rows,byDateGroup:()=>[]});
  for(const metric of ['spend','revenue','purchases','impressions','linkClicks','lp','checkouts','leads']){
   vm.runInContext(`var facts=[{...emptyAgg(),name:'TUC_035_CZSK_WL',segment:'czsk',group:'wl',creatorRows:[{...emptyAgg(),name:'TUC_035_CZSK_WL',segment:'czsk',group:'wl',adsetName:'Set_Kristyna'},{...emptyAgg(),name:'TUC_035_CZSK_WL',segment:'czsk',group:'wl',isGhost:true,${metric}:-.003}]}];getPromoKpiRows=()=>facts;validateWlBreakdown();`,ctx);
   assert.equal(vm.runInContext('wlGhostVisible',ctx),true,metric);
