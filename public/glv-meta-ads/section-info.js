@@ -32,10 +32,14 @@
     const { button, panel } = active;
     if (!button.getClientRects().length) { close(); return; }
     const r = button.getBoundingClientRect();
+    const below = Math.max(0, innerHeight - r.bottom - 12);
+    const above = Math.max(0, r.top - 12);
+    const useBelow = below >= Math.min(520, panel.scrollHeight) || below >= above;
+    // Constrain to the chosen side BEFORE measuring, never cover the trigger.
+    panel.style.maxHeight = `${Math.min(520, useBelow ? below : above)}px`;
     const w = panel.offsetWidth;
     const h = panel.offsetHeight;
-    const below = innerHeight - r.bottom - 12;
-    const top = below >= h || below >= r.top - 12 ? r.bottom + 4 : r.top - h - 4;
+    const top = useBelow ? r.bottom + 4 : r.top - h - 4;
     panel.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`;
     panel.style.top = `${Math.max(8, Math.min(top, innerHeight - h - 8))}px`;
   }
@@ -62,8 +66,10 @@
       if (active === item && !item.pinned && !item.panel.matches(':hover') && !item.button.matches(':hover') && !item.panel.contains(document.activeElement) && document.activeElement !== item.button) close();
     }, 180);
   }
-  for (const [id, selectors, text] of sections) {
-    const title = document.getElementById(id);
+  const attached = new WeakMap();
+  function attach(title, selectors = [], text = '') {
+    if (attached.has(title)) return attached.get(title);
+    const id = title.id;
     const row = document.createElement('span'); row.className = 'section-info-title';
     const toggle = title.closest('button');
     if (toggle) {
@@ -84,13 +90,15 @@
     for (const selector of selectors) document.querySelectorAll(selector).forEach(note => panel.append(note));
     const explanation = document.createElement('p'); explanation.textContent = text; panel.append(explanation);
     document.body.append(panel);
-    new MutationObserver(() => {
+    const titleObserver = new MutationObserver(() => {
       heading.textContent = title.textContent;
       button.setAttribute('aria-label', `About ${title.textContent}`);
       panel.setAttribute('aria-label', `About ${title.textContent}`);
-    }).observe(title, {childList:true,subtree:true,characterData:true});
+    });
+    titleObserver.observe(title, {childList:true,subtree:true,characterData:true});
     const item = {button,panel,pinned:false};
     let pointerWasOpen = false;
+    button.addEventListener('keydown',event=>{if(event.key==='ArrowDown'){event.preventDefault();item.pinned=true;open(item);panel.focus({preventScroll:true});}});
     button.addEventListener('pointerdown',()=>{ pointerWasOpen = active === item && item.pinned; });
     button.addEventListener('focus',()=>{ if (!suppressFocus) {item.pinned=false;open(item);} });
     button.addEventListener('click',event=>{ event.stopPropagation(); if (active===item && (pointerWasOpen || (event.detail===0 && item.pinned))) {item.pinned=false;close();} else {item.pinned=true;open(item);} pointerWasOpen=false; });
@@ -102,8 +110,14 @@
       }, 0));
     }
     panel.addEventListener('pointerenter',()=>clearTimeout(timer));
-    new MutationObserver(()=>{if(active===item)position();}).observe(panel,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+    const observer = new MutationObserver(()=>{if(active===item)position();});
+    observer.observe(panel,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+    item.dispose=()=>{if(active===item)close();observer.disconnect();titleObserver.disconnect();panel.remove();};
+    attached.set(title,item);
+    return item;
   }
+  for (const [id, selectors, text] of sections) attach(document.getElementById(id),selectors,text);
+  window.MadSectionInfo={attach,close};
   // One delegated popup survives KPI/table/legend rerenders without orphan panels.
   const ghostPanel=document.createElement('div');
   ghostPanel.id='creator-ghost-info';ghostPanel.className='section-info-panel';ghostPanel.hidden=true;

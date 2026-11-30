@@ -19,7 +19,7 @@ for(const version of ['glv-meta-ads','glv-meta-ads-v2'])test(version+' distingui
  const h=renderer(version);h.context.rows=h.context.model.normalize([row('359758259164738')]);h.render();
  assert.doesNotMatch(h.nodes.warning.innerHTML,/Unresolved creator or market attribution/);
  assert.match(h.nodes.warning.innerHTML,/Parent naming conflicts/);
- h.context.rows=h.context.model.normalize([{...row('359758259164738'),campaign_name:'Unknown',name:'PAC419_V1'}]);h.render();assert.match(h.nodes.warning.innerHTML,/Unresolved creator or market attribution/);
+ h.context.rows=h.context.model.normalize([{...row('359758259164738'),campaign_name:'Unknown',name:'PAC419_V1'}]);h.render();assert.match(h.nodes.issues.innerHTML,/Unresolved creator or market attribution/);assert.equal(h.nodes.issues.hidden,false);assert.doesNotMatch(h.nodes.warning.innerHTML,/Unresolved creator or market attribution/);
 });
 test('All-account creatives expose distinct human-readable account identity without merging totals',()=>{
  const h=renderer('glv-meta-ads-v2');h.context.rows=h.context.model.normalize([row('359758259164738'),row('1021777267558882')]);h.render();

@@ -14,6 +14,7 @@ function renderPromoConcepts(){
   const head=section.querySelector('thead tr');
   head.innerHTML='<th scope="col">Concept</th>'+conceptColumns.map(([key,label])=>`<th scope="col" aria-sort="${conceptSort.key===key?(conceptSort.direction==='desc'?'descending':'ascending'):'none'}"><button type="button" data-sort="${key}">${label}</button></th>`).join('');
   head.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{conceptSort={key:b.dataset.sort,direction:conceptSort.key===b.dataset.sort&&conceptSort.direction==='desc'?'asc':'desc'};renderPromoConcepts();const target=section.querySelector(`[data-sort="${b.dataset.sort}"]`);target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',inline:'nearest'});}));
+  status.dataset.noticeSeverity=conceptError?'critical':'info';
   if(!conceptPayload){status.textContent=conceptError?`Concept data unavailable — ${conceptError}`:'Loading concept facts…';return;}
   const campaigns=PromoConcepts.campaigns(conceptPayload.rows),selected=conceptSelection||[];
   document.getElementById('promo-concept-range').textContent=`${conceptPayload.range.since} → ${conceptPayload.range.until} · Independent history · ${reportCurrency}`;
@@ -32,6 +33,7 @@ function renderPromoConcepts(){
   if(visibleGhosts)status.textContent+=' Ghost creative — pending Meta reconciliation. Negative values are signed adjustments, not observed concepts.';
   if(missing)status.textContent+=` ${missing} selected campaign IDs unavailable; selection retained.`;
   const freshnessWarning=promoHistoryWarning(conceptPayload,conceptError);
+  status.dataset.noticeSeverity=missing?'critical':MadNoticePolicy.freshness(freshnessWarning);
   if(freshnessWarning)status.textContent=freshnessWarning+' '+status.textContent;
   status.classList.toggle('format-warning',Boolean(freshnessWarning));
   const percent=n=>n===null?'—':n.toFixed(2)+'%',number=n=>n===null?'—':n.toLocaleString('en-US',{maximumFractionDigits:2});

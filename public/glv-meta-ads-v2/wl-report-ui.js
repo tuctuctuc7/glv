@@ -15,7 +15,7 @@
  <label>Creator<select id="wl-creator"><option value="__all">All creators</option><option value="__none">None</option>${model.creators.map(c=>`<option>${c}</option>`).join('')}<option value="__unresolved">Unresolved attribution</option></select></label>
  </div><div class="wl-status-row"><p id="wl-status" role="status"></p><button type="button" id="wl-reload">Reload WL</button></div>
  <details class="wl-method"><summary>Report methodology · ${reportCurrency}</summary><p>Only ads with verified positive Facebook or Instagram partnership sponsor metadata are included, across CZSK and US regardless of campaign naming. Missing metadata is unverified and excluded, not confirmed disabled. Metadata describes current configuration at refresh time, not historical enablement. General all-ad metrics are unchanged. A supported explicit creator_PAC_variant ad-name prefix takes precedence. During migration, legacy ads retain campaign-first, then ad-set-name fallback. Multiple matches at the chosen level remain unresolved. Unknown or ambiguous attribution is disclosed and retained in totals, never inferred from a PAC. ActionKate PAC 462 spend is excluded only from reported spend. All revenue and purchases remain; creative rows and standard ROAS use actual spend. Ratios use summed inputs. Missing inputs or nonpositive denominators show —. Dates are inclusive account-local labels: Prague / Los Angeles, without rebucketing. Existing shared scheduled refresh; custom ranges are fetched live. Attribution can change after the original report.</p></details>
- <div id="wl-warning" role="status" hidden></div><div id="wl-results"></div>`;
+ <div id="wl-warning" role="status" data-notice-severity="info" hidden></div><div id="wl-issues" role="alert" data-mad-notice="critical" hidden></div><div id="wl-results"></div>`;
  const initial=MadV2Dates.rangeFor('last_month');el('from').value=initial.since;el('to').value=initial.until;
  restoreV2ControlElements(true);
  const headers={overview:['Creator',moneyLabel('Actual spend CZK'),moneyLabel('Excluded CZK'),moneyLabel('Reported spend CZK'),moneyLabel('Meta-attributed revenue CZK'),'Purchases','Standard ROAS','Adjusted ROAS'],market:['Creator','Market',moneyLabel('Actual CZK'),moneyLabel('Reported CZK'),moneyLabel('Meta-attributed revenue CZK'),'Purchases','Standard ROAS'],creative:['PAC / asset label','Market',moneyLabel('Spend CZK'),moneyLabel('Meta-attributed revenue CZK'),'Purchases','ROAS']};
@@ -32,21 +32,24 @@
   const report=model.report(rows,filters);
   const missing=[...new Set(report.rows.filter(r=>!r.creator||!r.market).map(r=>`${r.campaign}${r.adset?' / '+r.adset:''}${!r.creator?' / '+r.adName+' — '+r.creatorStatus:''}`))];
   const conflicts=[...new Set(report.rows.map(r=>r.creatorNotice).filter(Boolean))];
-  el('warning').hidden=!(report.issues.length||verification.noPositive||verification.unavailable||verification.naming.length);
-  el('warning').innerHTML=`<p>Partnership verification · entire requested range: ${verification.verified} verified-positive ads included; ${verification.noPositive} without positive sponsor metadata and ${verification.unavailable} unavailable metadata lookups excluded. Unverified does not mean disabled.</p>`+(verification.naming.length?`<details><summary>Naming / metadata discrepancies (${verification.naming.length})</summary><ul>${verification.naming.map(n=>`<li>${escape(n)}</li>`).join('')}</ul></details>`:'')+(missing.length?`<strong>Unresolved creator or market attribution. These ads remain in totals; no creator is invented.</strong><ul>${missing.map(n=>`<li>${escape(n)}</li>`).join('')}</ul>`:'')+(conflicts.length?`<strong>Parent naming conflicts — valid ad-name creator attribution retained.</strong><ul>${conflicts.map(n=>`<li>${escape(n)}</li>`).join('')}</ul>`:'');
+  el('warning').hidden=false;
+  el('warning').innerHTML=`<p>Partnership verification · entire requested range: ${verification.verified} verified-positive ads included; ${verification.noPositive} without positive sponsor metadata and ${verification.unavailable} unavailable metadata lookups excluded. Unverified does not mean disabled.</p>`+(verification.naming.length?`<details><summary>Naming / metadata discrepancies (${verification.naming.length})</summary><ul>${verification.naming.map(n=>`<li>${escape(n)}</li>`).join('')}</ul></details>`:'')+(conflicts.length?`<strong>Parent naming conflicts — valid ad-name creator attribution retained.</strong><ul>${conflicts.map(n=>`<li>${escape(n)}</li>`).join('')}</ul>`:'');
+  el('issues').hidden=!(missing.length||verification.unavailable);
+  el('issues').innerHTML=(verification.unavailable?`<p>Partnership verification incomplete: ${verification.unavailable} metadata lookups failed. These ads are excluded, so WL performance may be incomplete. Retry after source recovery.</p>`:'')+(missing.length?`<strong>Unresolved creator or market attribution. These ads remain in totals; no creator is invented. Check the explicit ad name or legacy parent naming.</strong><ul>${missing.map(n=>`<li>${escape(n)}</li>`).join('')}</ul>`:'');
   const unresolved=report.unresolvedOverview;
   el('results').innerHTML=(report.rows.length?'':'<p>No WL ads in this selection.</p>')+table('wl-overview','Creator overview','overview',[...report.overview,...unresolved,{creator:'Total',...report.total}])+table('wl-market-table','Performance by market','market',report.markets)+`<h2>Creative performance · Actual spend / standard ROAS</h2>`+['Kristyna','ActionKate','befit_over40'].map(c=>table('wl-creative-'+c,c,'creative',report.creatives[c])).join('')+(report.creatives.null.length?table('wl-unresolved','Unresolved creator · source assets','creative',report.creatives.null):'');
  }
  function scope(){return el('date').value==='last_month'?MadV2Dates.rangeFor('last_month'):{since:el('from').value,until:el('to').value};}
  async function load(force=false){
   const requested=scope(),key=JSON.stringify(requested);
-  const dateError=MadDatePolicy.customError(requested,true);if(dateError){el('status').textContent=dateError;return;}
+  const dateError=MadDatePolicy.customError(requested,true);if(dateError){el('status').dataset.noticeSeverity='critical';el('status').textContent=dateError;return;}
   if(!force&&key===loadedKey&&loadedDay===today()&&fresh(stamp))return;
   const generation=++sequence;controller?.abort();controller=new AbortController();
   const retained=loadedKey===key;
-  if(!retained){loadedKey='';rows=[];el('results').innerHTML='';el('warning').hidden=true;}
+  if(!retained){loadedKey='';rows=[];el('results').innerHTML='';el('warning').hidden=true;el('issues').hidden=true;}
   const valid=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
-  if(!valid(requested.since)||!valid(requested.until)||requested.since>requested.until){el('status').textContent='Choose a valid inclusive date range.';return;}
+  if(!valid(requested.since)||!valid(requested.until)||requested.since>requested.until){el('status').dataset.noticeSeverity='critical';el('status').textContent='Choose a valid inclusive date range.';return;}
+  if(!retained)el('status').dataset.noticeSeverity='info';
   el('status').textContent=`Loading WL · ${requested.since} – ${requested.until}…`;
   const query=new URLSearchParams({type:'ads',wl:'1',currency:reportCurrency,account:reportAccount});
   if(el('date').value==='last_month')query.set('date_preset','last_month');else query.set('time_range',key);
@@ -63,9 +66,10 @@
    // A disappeared selection remains None, never silently expands to All.
    el('campaign').value=previous==='__all'||previous==='__none'||options.has(previous)?previous:'__none';
    el('status').textContent=`${range.since} – ${range.until} · Account-local dates · ${reportCurrency} · Source refreshed ${new Date(stamp).toLocaleString('en-GB',{timeZone:'Europe/Prague'})} Prague`;
+   el('status').dataset.noticeSeverity=MadNoticePolicy.freshness(freshness.warning,[data]);
    if(freshness.warning)el('status').textContent+=' · '+freshness.warning;
    render();
-  }catch(error){if(generation!==sequence)return;el('status').innerHTML=(retained?'Stale last-good retained · actual range '+escape(range.since)+' → '+escape(range.until)+' · source '+escape(stamp)+'. Refresh unavailable. ':'WL data unavailable. No results are shown for this range. ')+'<button type="button" id="wl-retry">Retry</button>';el('retry').addEventListener('click',()=>load(true));}
+  }catch(error){if(generation!==sequence)return;el('status').dataset.noticeSeverity='critical';el('status').innerHTML=(retained?'Stale last-good retained · actual range '+escape(range.since)+' → '+escape(range.until)+' · source '+escape(stamp)+'. Refresh unavailable. ':'WL data unavailable. No results are shown for this range. ')+'<button type="button" id="wl-retry">Retry</button>';el('retry').addEventListener('click',()=>load(true));}
   finally{clearTimeout(timer);}
  }
  ['campaign','market','creator'].forEach(k=>el(k).addEventListener('change',()=>{if(loadedKey)render();}));

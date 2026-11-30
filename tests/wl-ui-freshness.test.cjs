@@ -7,7 +7,7 @@ const model=require('../public/glv-meta-ads/wl-report.js');
 function harness(){
  let now=Date.parse('2026-11-02T08:00:00Z'),generated='2026-11-01T07:30:00Z',calls=0;
  const nodes=new Map(),events={};
- const node=id=>{if(!nodes.has(id))nodes.set(id,{value:'__all',innerHTML:'',textContent:'',hidden:false,addEventListener(){},classList:{contains:()=>true}});return nodes.get(id);};
+ const node=id=>{if(!nodes.has(id))nodes.set(id,{dataset:{},value:'__all',innerHTML:'',textContent:'',hidden:false,addEventListener(){},classList:{contains:()=>true}});return nodes.get(id);};
  node('wl-date').value='last_month';
  class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
  const window={GlvWlReport:model,addEventListener:(name,fn)=>events[name]=fn};
