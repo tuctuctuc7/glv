@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30 01:10 UTC",
+  "updated_at": "2026-12-01 01:10 UTC",
   "source": {
     "tab": "Daily",
     "phase_calendar_sheet_id": "18oXDGQaE2p8E_G3PGHJwaYsl0CFM0eE9pVd-ju19edY",
@@ -10,7 +10,7 @@
   "currency": "USD",
   "date_range": {
     "start": "2026-01-01",
-    "end": "2026-11-29"
+    "end": "2026-11-30"
   },
   "absolute_metrics": [
     "spend",
@@ -32,7 +32,7 @@
   "phase_contract": {
     "scope": "czsk",
     "reporting_year": 2026,
-    "latest_date": "2026-11-29",
+    "latest_date": "2026-11-30",
     "calendar_authority": "Marketing Ops | Gelavis, Sheet1",
     "bau": "Every CZSK date in the reporting year not covered by Promo or Influ.",
     "overlap_rule": "Promo and Influ must not overlap.",
@@ -12256,13 +12256,13 @@
     {
       "date": "2026-11-24",
       "region": "czsk",
-      "revenue": 1328.0,
+      "revenue": 1322.0,
       "spend": 2301.0,
       "purchases": 11,
       "unique_visitors": 2927,
       "new_customers": 7,
       "returning_customers": 4,
-      "new_customer_revenue": 805.0,
+      "new_customer_revenue": 802.0,
       "influ_revenue": 0.0
     },
     {
@@ -12292,13 +12292,13 @@
     {
       "date": "2026-11-25",
       "region": "czsk",
-      "revenue": 154316.0,
+      "revenue": 153661.0,
       "spend": 36889.0,
       "purchases": 1088,
       "unique_visitors": 16873,
       "new_customers": 367,
       "returning_customers": 721,
-      "new_customer_revenue": 48899.0,
+      "new_customer_revenue": 48693.0,
       "influ_revenue": 0.0
     },
     {
@@ -12328,13 +12328,13 @@
     {
       "date": "2026-11-26",
       "region": "czsk",
-      "revenue": 111695.0,
+      "revenue": 111220.0,
       "spend": 23393.0,
       "purchases": 799,
       "unique_visitors": 10874,
       "new_customers": 271,
       "returning_customers": 528,
-      "new_customer_revenue": 38180.0,
+      "new_customer_revenue": 38019.0,
       "influ_revenue": 0.0
     },
     {
@@ -12364,13 +12364,13 @@
     {
       "date": "2026-11-27",
       "region": "czsk",
-      "revenue": 25507.0,
+      "revenue": 25398.0,
       "spend": 20604.0,
       "purchases": 191,
       "unique_visitors": 8555,
       "new_customers": 107,
       "returning_customers": 84,
-      "new_customer_revenue": 14623.0,
+      "new_customer_revenue": 14561.0,
       "influ_revenue": 0.0
     },
     {
@@ -12400,13 +12400,13 @@
     {
       "date": "2026-11-28",
       "region": "czsk",
-      "revenue": 19389.0,
+      "revenue": 20062.0,
       "spend": 6690.0,
-      "purchases": 142,
+      "purchases": 145,
       "unique_visitors": 4463,
-      "new_customers": 84,
+      "new_customers": 87,
       "returning_customers": 58,
-      "new_customer_revenue": 11105.0,
+      "new_customer_revenue": 11813.0,
       "influ_revenue": 0.0
     },
     {
@@ -12436,13 +12436,13 @@
     {
       "date": "2026-11-29",
       "region": "czsk",
-      "revenue": 42250.0,
+      "revenue": 43155.0,
       "spend": 9729.0,
-      "purchases": 333,
+      "purchases": 342,
       "unique_visitors": 5877,
-      "new_customers": 150,
-      "returning_customers": 183,
-      "new_customer_revenue": 17816.0,
+      "new_customers": 157,
+      "returning_customers": 185,
+      "new_customer_revenue": 18438.0,
       "influ_revenue": 0.0
     },
     {
@@ -12467,6 +12467,42 @@
       "new_customers": 0,
       "returning_customers": 5,
       "new_customer_revenue": 0.0,
+      "influ_revenue": 0.0
+    },
+    {
+      "date": "2026-11-30",
+      "region": "czsk",
+      "revenue": 14755.0,
+      "spend": 4562.0,
+      "purchases": 115,
+      "unique_visitors": 2552,
+      "new_customers": 68,
+      "returning_customers": 47,
+      "new_customer_revenue": 9374.0,
+      "influ_revenue": 0.0
+    },
+    {
+      "date": "2026-11-30",
+      "region": "row",
+      "revenue": 0.0,
+      "spend": 0.0,
+      "purchases": 0,
+      "unique_visitors": 18,
+      "new_customers": 0,
+      "returning_customers": 0,
+      "new_customer_revenue": 0.0,
+      "influ_revenue": 0.0
+    },
+    {
+      "date": "2026-11-30",
+      "region": "us",
+      "revenue": 638.0,
+      "spend": 1002.0,
+      "purchases": 6,
+      "unique_visitors": 138,
+      "new_customers": 1,
+      "returning_customers": 5,
+      "new_customer_revenue": 138.0,
       "influ_revenue": 0.0
     }
   ]
