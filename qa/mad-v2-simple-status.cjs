@@ -6,11 +6,30 @@ module.exports=async function simpleStatus({page,base,width,evidence,setScenario
  const header=()=>page.locator('#updated-at').textContent();
  const capture=async name=>{
   if(width<=720&&await page.locator('#mobile-controls-toggle').getAttribute('aria-expanded')!=='true')await page.locator('#mobile-controls-toggle').click();
-  assert.equal(await page.locator('#updated-at').isVisible(),true);
-  const geometry=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,box:document.querySelector('#updated-at').getBoundingClientRect().toJSON()}));
-  assert.ok(geometry.scroll<=width+1&&geometry.box.right<=width+1,JSON.stringify(geometry));
+  // #94 moves routine source status into the active tab's real info disclosure.
+  assert.equal(await page.locator('#updated-at').isVisible(),false);
+  assert.equal(await page.locator('#updated-at').getAttribute('data-mad-notice'),'info');
+  const trigger=page.locator('[data-mad-tab-info]:visible').first();
+  await trigger.click();
+  const disclosure=page.locator('#'+await trigger.getAttribute('aria-controls'));
+  assert.equal(await disclosure.isVisible(),true);
+  assert.ok((await disclosure.innerText()).includes(await header()),'actual source label remains readable in disclosure');
+  const critical=['failed-refresh','missing-tglv','missing-tuc','age-stale','rollover','cold-retained'].includes(name);
+  assert.equal(await page.locator('#error').isVisible(),critical,name+' alert visibility');
+  if(critical){
+   assert.equal(await page.locator('#error').getAttribute('data-mad-notice'),'critical');
+   assert.equal(await page.locator('#error').getAttribute('role'),'alert');
+  }
+  if(name==='local-subset'){
+   assert.equal(await page.locator('#error').getAttribute('data-mad-notice'),'info');
+   assert.match(await disclosure.innerText(),/Daily-derived totals.*period unique reach and frequency are unavailable/);
+  }
+  const geometry=await disclosure.evaluate(el=>({scroll:document.documentElement.scrollWidth,width:innerWidth,box:el.getBoundingClientRect().toJSON()}));
+  assert.ok(geometry.scroll<=width+1&&geometry.box.left>=0&&geometry.box.right<=width+1,JSON.stringify(geometry));
   await page.screenshot({path:path.join(evidence,`${width}-simple-${name}.png`)});
   checks.push({width,scenario:name,label:await header(),notice:await page.locator('#error').textContent(),noticeVisible:await page.locator('#error').isVisible()});
+  await page.keyboard.press('Escape');
+  assert.equal(await disclosure.isVisible(),false);
  };
  setScenario('partial');await page.goto(base);await settled();
  assert.match(await header(),/^Data through 2026-11-14 · Last refresh 15 Nov 2026, 09:00 UTC · TGLV partial$/);
