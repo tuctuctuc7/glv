@@ -212,7 +212,7 @@ module.exports = async (req, res, {cacheOnly=false}={}) => {
       if (!cached) return res.status(503).json({status:'unavailable',error:'Promo history cache unavailable. Awaiting the scheduled shared refresh; no live history rebuild was started.'});
       const payload = cached;
       if (!cachedPayloadUsable(type,payload)) throw new Error('Invalid Promo data');
-      return res.json(named(payload));
+      return require('../../lib/glv-promo-response.cjs').send(req,res,named(payload));
     } catch (error) {
       // Never log token-bearing URLs or return a success-shaped empty split.
       return res.status(502).json({error:error.message});

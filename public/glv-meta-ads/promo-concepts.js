@@ -33,7 +33,12 @@
       if((r.spend>0||r.impressions>0)&&r.date>g.last)g.last=r.date;map.set(g.id,g);
     }return [...map.values()].sort((a,b)=>b.last.localeCompare(a.last)||a.id.localeCompare(b.id));
   }
-  function selection(rows,current){if(current!==null)return current;const delivered=campaigns(rows).filter(c=>c.last);return delivered.length?[delivered[0].id]:null;}
+  function selection(rows,current){
+    if(current!==null)return current;
+    const delivered=campaigns(rows).filter(c=>c.last);if(!delivered.length)return null;
+    if(delivered[0].last>='2026-11-25'&&/BF/i.test(delivered[0].name))return delivered.filter(c=>c.last>='2026-11-25'&&/BF/i.test(c.name)).map(c=>c.id);
+    return [delivered[0].id];
+  }
   function sort(rows,key,direction){return rows.map((r,i)=>({r,i})).sort((a,b)=>a.r[key]===null?(b.r[key]===null?a.i-b.i:1):b.r[key]===null?-1:(direction==='asc'?1:-1)*(a.r[key]-b.r[key])||a.i-b.i).map(x=>x.r);}
   return {inputs,eligible,identity,aggregate,total,campaigns,selection,sort};
 });

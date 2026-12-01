@@ -32,6 +32,12 @@ test('bearer-protected audit reads published consumers without source refresh',a
  assert.equal((await invoke(handler,{mode:'audit',include_payload:'1'})).status,400);
  assert.equal((await invoke(handler,{mode:'morning',include_payload:'1'})).status,400);
 });
+test('Promo audit is bearer-only, bounded, read-only and scope validated',async()=>{
+ let calls=0;const h=createHandler({env,refresh:async()=>assert.fail('writer'),promoAudit:async o=>{calls++;assert.equal(o.since,'2026-11-25');return {verified:true,range:{since:o.since,until:'2026-11-30'}};}});
+ const query={mode:'audit',preset:'promo_history',type:'promo_formats',currency:'CZK',since:'2026-11-25',include_payload:'1'};
+ assert.equal((await invoke(h,query,{})).status,401);assert.equal((await invoke(h,query)).status,200);assert.equal(calls,1);
+ assert.equal((await invoke(h,{...query,since:'oops'})).status,400);assert.equal((await invoke(h,{...query,currency:'EUR'})).status,400);
+});
 test('two V2 scheduled paths separate morning and LA-completion passes',()=>{
  const config=require('../vercel.json'),jobs=config.crons.filter(j=>j.path.startsWith('/api/glv-meta-ads-v2/cron'));
  assert.equal(jobs.length,2);assert.ok(jobs.some(j=>j.path==='/api/glv-meta-ads-v2/cron?mode=morning'));assert.ok(jobs.some(j=>j.path==='/api/glv-meta-ads-v2/cron?mode=late'));
