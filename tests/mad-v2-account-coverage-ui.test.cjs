@@ -23,7 +23,21 @@ test('actual V2 loadData renders TUC-only, combined partial, and late complete f
   c.extractEpoch=0;c.buildCreativeFilters=()=>{};
   vm.createContext(c);vm.runInContext(html.slice(html.indexOf('async function loadData('),html.indexOf('function resumeUtcDay(')),c);
   await c.loadData();await new Promise(r=>setImmediate(r));assert.equal(c.renderedScope,account);assert.equal(c.dailyCampaigns[0].amount_spent,25);assert.equal(node('loading').style.display,'none');
-  if(account==='All'&&now===early)assert.match(node('error').textContent,/TGLV: partial/);else assert.equal(node('error').style.display,'none');
+  assert.equal(node('error').style.display,'none', 'expected partial coverage belongs in the quiet header');
+  assert.match(node('updated-at').textContent,/Data through 2026-11-14 · Last refresh 15 Nov 2026, (00:30|09:00) UTC/);
+  if(account==='All')assert.match(node('updated-at').textContent,now===early?/TGLV partial/:/TGLV complete/);
+  else assert.doesNotMatch(node('updated-at').textContent,/TGLV/);
+  const label=node('updated-at').textContent;
+  c.apiFetch=async()=>{throw Error('SYNTHETIC offline');};
+  await c.loadData();assert.equal(node('updated-at').textContent,label,'local exact extract keeps source time and account status');
+  await c.loadData({force:true});assert.equal(node('updated-at').textContent,label,'failed refresh retains quiet source label');
+  assert.match(node('error').textContent,/Refresh unavailable: SYNTHETIC offline/);
+  const next={since:'2026-11-09',until:'2026-11-15'};
+  c.historyExpected=()=>({...expected(now,account),range:next});
+  await c.loadData({force:true});assert.match(node('updated-at').textContent,/Data through 2026-11-14/);
+  assert.match(node('error').textContent,/2026-11-08 → 2026-11-14.*later days not refreshed/);
+  c.historyExpected=()=>expected(now,account);c.apiFetch=async()=>p;
+  await c.loadData({force:true});await new Promise(r=>setImmediate(r));assert.equal(node('error').style.display,'none','successful refresh clears failure');
  }
 });
 test('Prague yesterday is visible before and after LA midnight including DST and month boundary',()=>{
@@ -38,6 +52,12 @@ test('real validator exposes TUC yesterday and partial combined coverage without
  const tuc=payload(early,'TUC');assert.equal(F.validate(tuc,expected(early,'TUC')).warning,'');
  assert.equal(F.validate({...p,account_filter:'TUC'},expected(early,'TUC')).warning,'','full publication metadata must not make TUC-only partial');
  const complete=payload(late);assert.equal(F.bundle([complete,complete],expected(late)).warning,'');
+});
+test('the reader coverage summary is quiet only for expected TGLV partial; unrelated warnings survive',()=>{
+ const p={...payload(),stale:true,coverage_complete:false,warning:'Account coverage is partial, missing or retained at its actual range; no missing days have been zero-filled.'};
+ assert.equal(F.bundle([p,p],expected()).notice,'');
+ assert.match(F.bundle([p,p],expected()).warning,/TGLV: partial/,'validation disclosure is unchanged');
+ assert.match(F.bundle([{...p,warning:'Real source failure'}],expected()).notice,/Real source failure/);
 });
 test('account-isolated bundles never accept mixed generations or ranges even after retry/custom',()=>{
  const p=payload();
@@ -55,6 +75,25 @@ test('missing account remains visible, retained history and scope switches stay 
  const tomorrow={since:'2026-11-09',until:'2026-11-15'};
  const retained=F.validate({...p,requested_range:tomorrow},{...expected(late),range:tomorrow});
  assert.deepEqual(retained.range,range);assert.match(retained.warning,/later days not refreshed/);
+});
+test('quiet status never hides missing accounts, TUC gaps, older TGLV gaps or aged sources',()=>{
+ for(const index of [0,1]){
+  const p=payload();p.account_coverage[index]={account_id:ids[index],range:null,complete_through:null,partial:true,generated_at:null};
+  assert.match(F.bundle([p],expected()).notice,new RegExp((index?'TGLV':'TUC')+': missing coverage'));
+  assert.match(F.label([p],expected()),new RegExp((index?'TGLV':'TUC')+' missing'));
+ }
+ const tuc=payload();tuc.account_coverage[0].partial=true;tuc.account_coverage[0].complete_through='2026-11-13';
+ assert.match(F.bundle([tuc],expected()).notice,/TUC: partial/);
+ const older=payload();older.account_coverage[1].complete_through='2026-11-12';
+ assert.match(F.bundle([older],expected()).notice,/TGLV: partial.*2026-11-12/);
+ const shorter=payload();shorter.account_coverage[1].range.until='2026-11-13';
+ assert.match(F.bundle([shorter],expected()).notice,/TGLV: partial.*available 2026-11-08 → 2026-11-13/);
+ const aged=payload();aged.account_coverage[1].generated_at='2026-11-13T00:00:00Z';
+ assert.match(F.bundle([aged],expected()).notice,/TGLV: partial.*source 2026-11-13/);
+ assert.match(F.label([aged],expected()),/Last refresh 13 Nov 2026, 00:00 UTC/,'oldest selected account source wins over wrapper time');
+ const tucOnly={...aged,account_filter:'TUC'};
+ assert.equal(F.bundle([tucOnly],expected(early,'TUC')).notice,'');
+ assert.doesNotMatch(F.label([tucOnly],expected(early,'TUC')),/TGLV|13 Nov/);
 });
 test('account coverage rejects missing identity, malformed dates, future stamps and false completeness',()=>{
  for(const mutate of [p=>p.account_coverage.pop(),p=>p.account_coverage.push(p.account_coverage[0]),p=>p.account_coverage[1].account_id='unknown',p=>p.account_coverage[1].generated_at='2027-01-01',p=>p.account_coverage[1].range.until='bad',p=>p.account_coverage[1].partial=false,p=>p.account_coverage[1].complete_through='2026-11-15']){
