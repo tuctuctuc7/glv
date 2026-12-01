@@ -42,9 +42,10 @@ test('retained independent history still warns after requested-day rollover',()=
  const old={...payload(),range:{since:'2026-03-01',until:'2026-11-07'},requested_range:{since:'2026-03-01',until:'2026-11-07'},cached_range:{since:'2026-03-01',until:'2026-11-07'}};
  assert.match(context.run(old,'refresh unavailable'),/Stale last-good.*2026-03-01 → 2026-11-07/);
 });
-test('HTTP200 stale source label must disclose stale and full actual coverage',()=>{
- const fn=html.match(/function mainSourceLabel\(results\)\{[\s\S]*?\n\}/)[0];
- const context={MadV2Dates:dates};vm.createContext(context);
- vm.runInContext(fn+';this.label=mainSourceLabel([0,1,2].map(()=>({status:"fulfilled",value:{stale:true,coverage_complete:false,generated_at:"2026-10-02T00:00:00Z",range:{since:"2026-09-01",until:"2026-09-30"}}})))',context);
- assert.match(context.label,/stale/i);assert.match(context.label,/2026-09-01/);assert.match(context.label,/2026-09-30/);
+test('HTTP200 retained range has a simple actual-through label and a separate full-coverage notice',()=>{
+ const f=require('../public/glv-meta-ads-v2/freshness.js');
+ const oldRange={since:'2026-09-01',until:'2026-09-30'};
+ const p={...payload(),range:oldRange,cached_range:oldRange,stale:true,coverage_complete:false,generated_at:'2026-10-02T00:00:00Z'};
+ assert.equal(f.label([p,p],expected),'Data through 2026-09-30 · Last refresh 02 Oct 2026, 00:00 UTC');
+ assert.match(f.bundle([p,p],expected).notice,/Selected dates.*2026-10-31.*showing latest available 2026-09-01 → 2026-09-30/);
 });

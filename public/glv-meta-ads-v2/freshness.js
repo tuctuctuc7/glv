@@ -27,7 +27,8 @@
   if(history&&!(data.range.since===range.since&&data.range.until<=range.until))throw new Error(`Incompatible cached range ${full(data.range)}; requested ${full(range)}`);
   const age=now-Date.parse(data.generated_at);
   if(!Number.isFinite(age)||age<0)throw new Error('Source freshness unavailable');
-  const accountNotes=[];
+  const accountNotes=[],accountNotices=[];
+  let quietPartial=false;
   let accountBehind=false;
   if(data.date_policy==='account-isolated'){
    if(typeof data.generation_id!=='string'||!data.generation_id.trim())throw new Error('Source generation unavailable');
@@ -37,7 +38,7 @@
    const promo=dataset==='tuc-promo';
    if(promo&&(data.promo_account_scope!=='TUC/CZSK only; TGLV is not part of the Promo dataset'||account==='TGLV'&&data.rows.length))throw new Error('Incompatible Promo account scope');
    const required=promo?['359758259164738']:Object.keys(accounts).filter(id=>account==='All'||accounts[id]===account);
-   if(promo)accountNotes.push(data.promo_account_scope);
+   if(promo){accountNotes.push(data.promo_account_scope);accountNotices.push(data.promo_account_scope);}
    const coverage=data.account_coverage;
    if(!required.length||!Array.isArray(coverage)||new Set(coverage.map(c=>c?.account_id)).size!==coverage.length||coverage.some(c=>!c||!Object.hasOwn(accounts,c.account_id))||required.some(id=>!coverage.some(c=>c.account_id===id)))throw new Error('Incompatible account coverage');
    // The API may return publication-wide metadata even for a selected account.
@@ -46,14 +47,19 @@
     const missing=c.range===null;
     if(missing){
      if(!c.partial||c.complete_through!==null||c.generated_at!==null)throw new Error('Malformed missing account coverage');
-     accountBehind=true;accountNotes.push(`${accounts[c.account_id]}: missing coverage for ${full(range)}; no zero days inferred.`);continue;
+     accountBehind=true;const note=`${accounts[c.account_id]}: missing coverage for ${full(range)}; no zero days inferred.`;accountNotes.push(note);accountNotices.push(note);continue;
     }
     const age=now-Date.parse(c.generated_at);
     if(!validRange(c.range)||!Number.isFinite(age)||age<0||!(c.complete_through===null||validDate(c.complete_through)&&c.complete_through<=c.range.until)||(!c.partial&&c.complete_through!==c.range.until))throw new Error('Malformed account coverage');
     const behind=c.partial||c.range.since>range.since||c.range.until<range.until||c.complete_through===null||c.complete_through<range.until;
     accountBehind=accountBehind||behind||age>25*3600000;
-    if(behind)accountNotes.push(`${accounts[c.account_id]}: ${c.partial?'partial':'missing days'} for ${full(range)}; available ${full(c.range)}, complete through ${c.complete_through||'none'}; source ${stamp(c.generated_at)}. Missing days are not zero.`);
-    else if(age>25*3600000)accountNotes.push(`${accounts[c.account_id]}: last refreshed ${stamp(c.generated_at)}; newer data pending.`);
+    const note=behind?`${accounts[c.account_id]}: ${c.partial?'partial':'missing days'} for ${full(range)}; available ${full(c.range)}, complete through ${c.complete_through||'none'}; source ${stamp(c.generated_at)}. Missing days are not zero.`:age>25*3600000?`${accounts[c.account_id]}: last refreshed ${stamp(c.generated_at)}; newer data pending.`:'';
+    // Only the normal one-day TGLV completion lag moves to the header.
+    // Missing accounts, older gaps, aged facts and retained ranges stay visible.
+    const previous=new Date(Date.parse(range.until)-86400000).toISOString().slice(0,10);
+    const quiet=accounts[c.account_id]==='TGLV'&&c.partial&&same(c.range,range)&&c.complete_through>=previous&&age<=25*3600000;
+    if(note){accountNotes.push(note);if(!quiet)accountNotices.push(note);}
+    quietPartial=quietPartial||quiet;
    }
   }
   const behind=!same(data.range,range)||data.coverage_complete===false||accountBehind;
@@ -62,7 +68,15 @@
   if(stale&&!notes[0])notes.push(`Last refreshed ${stamp(data.generated_at)}; newer data pending.`);
   if(data.coverage_complete===false&&same(data.range,range))notes.push('Some days in this range are not refreshed yet.');
   if(data.warning)notes.push(data.warning);
-  return {range:data.range,stale,warning:[...new Set(notes.filter(Boolean))].join(' ')};
+  const notice=[coverageNote(data.range,range),...accountNotices];
+  const onlyExpectedPartial=quietPartial&&!accountNotices.length&&same(data.range,range)&&age<=25*3600000&&data.freshness?.status!=='stale';
+  if(stale&&!notice[0]&&!onlyExpectedPartial)notice.push(`Last refreshed ${stamp(data.generated_at)}; newer data pending.`);
+  if(data.coverage_complete===false&&same(data.range,range)&&!onlyExpectedPartial)notice.push('Some days in this range are not refreshed yet.');
+  // This exact reader summary duplicates the validated coverage above. Never
+  // suppress arbitrary source warnings just because they mention an account.
+  const coverageSummary='Account coverage is partial, missing or retained at its actual range; no missing days have been zero-filled.';
+  if(data.warning&&!(onlyExpectedPartial&&data.warning===coverageSummary))notice.push(data.warning);
+  return {range:data.range,stale,warning:[...new Set(notes.filter(Boolean))].join(' '),notice:[...new Set(notice.filter(Boolean))].join(' ')};
  }
  function bundle(sources,expected){
   const states=sources.map(s=>validate(s,expected));
@@ -78,7 +92,21 @@
   const warning=[...new Set(states.map(s=>s.warning).filter(Boolean))];
   const mixed=generations.size!==1||mixedRanges;
   if(mixed)warning.push(expected.custom?'Sections were read independently and may differ slightly.':'Sections were refreshed at different times; totals may differ slightly until the next refresh.');
-  return {range:sources[0].range,stale:states.some(s=>s.stale)||mixed,mixed,warning:warning.join(' ')};
+  const notice=[...new Set(states.map(s=>s.notice).filter(Boolean))];
+  if(mixed)notice.push(warning[warning.length-1]);
+  return {range:sources[0].range,stale:states.some(s=>s.stale)||mixed,mixed,warning:warning.join(' '),notice:notice.join(' ')};
  }
- return {validate,bundle,same,full};
+ function label(sources,expected){
+  const state=bundle(sources,expected),names={'359758259164738':'TUC','1021777267558882':'TGLV'};
+  const coverage=(sources[0].account_coverage||[]).filter(c=>expected.account==='All'||names[c.account_id]===expected.account);
+  const stamps=[...sources.map(s=>s.generated_at),...coverage.map(c=>c.generated_at)].filter(Boolean);
+  const oldest=Math.min(...stamps.map(s=>Date.parse(s)));
+  const refreshed=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}).format(new Date(oldest));
+  const statuses=coverage.flatMap(c=>{
+   const status=!c.range?'missing':c.partial||c.range.since>expected.range.since||c.range.until<expected.range.until||!c.complete_through||c.complete_through<expected.range.until?'partial':'complete';
+   return names[c.account_id]==='TGLV'||status!=='complete'?[`${names[c.account_id]} ${status}`]:[];
+  });
+  return [`Data through ${state.range.until}`,`Last refresh ${refreshed} UTC`,...statuses].join(' · ');
+ }
+ return {validate,bundle,same,full,label};
 });

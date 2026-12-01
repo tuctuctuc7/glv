@@ -35,6 +35,9 @@ async function seedPublication(q){
  const generated=scenario==='age-stale'?new Date(Date.parse(stamp)-26*3600000).toISOString():stamp;
  const bundles={},coverage=[];
  for(const account of dates.ACCOUNTS){
+  if(scenario==='missing-'+account.label.toLowerCase()){
+   coverage.push({account_id:account.id,range:null,complete_through:null,partial:true,missing:true,generated_at:null});continue;
+  }
   const partial=scenario==='partial'&&account.label==='TGLV';
   const completeThrough=partial?dates.shift(range.until,-1):range.until;
   const pieces={};
@@ -124,7 +127,7 @@ async function run(){
  await new Promise(r=>app.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${app.address().port}/glv-meta-ads-v2/`;
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/home/tom/.cache/ms-playwright/chromium-1228/chrome-linux64/chrome',headless:true,args:['--no-sandbox'],env:{...process.env,LD_LIBRARY_PATH:'/home/tom/.cache/hermes-browser-libs/root/usr/lib/x86_64-linux-gnu:/home/tom/.cache/hermes-browser-libs/root/usr/lib'}});
  try{
- for(const width of (process.env.GLV_V2_WIDTH?[Number(process.env.GLV_V2_WIDTH)]:[1440,1200,1100,1024,800,768,721,720,390,320])){
+ for(const width of (process.env.GLV_V2_WIDTH?[Number(process.env.GLV_V2_WIDTH)]:process.env.GLV_V2_SIMPLE_STATUS?[1440,390]:[1440,1200,1100,1024,800,768,721,720,390,320])){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'}),page=await context.newPage();
   const screenshot=page.screenshot.bind(page);
   page.screenshot=async options=>{await page.evaluate(async()=>{await document.fonts.ready;if(window.Chart)Chart.defaults.animation=false;if(typeof charts!=='undefined')Object.values(charts).forEach(c=>{c.stop();c.options.animation=false;c.update('none');});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});return screenshot({...options,timeout:60000});};
@@ -134,6 +137,10 @@ async function run(){
   await page.addInitScript(()=>document.addEventListener('load',e=>{if(e.target.tagName==='SCRIPT'&&e.target.src.includes('chart.js')&&window.Chart)Chart.defaults.animation=false;},true));
   await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===new URL(base).origin)return route.continue();if(u.hostname==='cdn.jsdelivr.net'){const name=u.pathname.includes('chart.js')?'chart.js':u.pathname.endsWith('.css')?'grid.css':'grid.js';return route.fulfill({path:'/home/tom/glv-creator-ghost-evidence/vendor/'+name,contentType:name.endsWith('.css')?'text/css':'text/javascript'});}if(u.hostname==='api.frankfurter.dev')return route.fulfill({json:{rates:{USD:.04}}});return route.abort();});
   const ready=async()=>{await page.waitForFunction(()=>document.querySelector('#loading').style.display==='none');assert.equal(await page.locator('#error').isVisible(),false,await page.locator('#error').textContent());};
+  if(process.env.GLV_V2_SIMPLE_STATUS){
+   await require('./mad-v2-simple-status.cjs')({page,base,width,evidence,setScenario:value=>scenario=value,setFailure:value=>failure=value,requests,checks:freshnessChecks});
+   await context.close();continue;
+  }
   await page.goto(base);await ready();assert.equal(await page.locator('#v2-currency').inputValue(),'USD');
   assert.ok((await page.locator('#v2-date-note').textContent()).includes(dates.commonCutoff()),'Prague reporting cutoff is explicit');
   assert.match(await page.locator('#v2-date-note').innerText(),/TUC reporting cutoff:.*TGLV completes separately/);
@@ -184,12 +191,13 @@ async function run(){
     const good=await page.evaluate(()=>JSON.stringify([aggregateCampaigns,dailyCampaigns,adCreatives]));
     for(const staleCase of ['rollover','mixed-range','mixed-generation','mixed-account','age-stale','partial']){
      scenario=staleCase;await page.evaluate(()=>loadData({force:true}));
-     assert.equal(await page.locator('#error').isVisible(),true,staleCase);
-     const status=await page.locator('#error').innerText();assert.match(status,/stale|generation|scope|range|refreshed|partial|publication/i);
+     if(staleCase==='partial')await page.waitForFunction(()=>lastGoodSources?.[2]&&!sourceErrors.ads);
+     assert.equal(await page.locator('#error').isVisible(),staleCase!=='partial',staleCase);
+     const status=await page.locator('#error').textContent();if(staleCase!=='partial')assert.match(status,/stale|generation|scope|range|refreshed|partial|publication/i);
      await design.header(page);
      if(['mixed-range','mixed-generation','mixed-account'].includes(staleCase))assert.equal(await page.evaluate(()=>JSON.stringify([aggregateCampaigns,dailyCampaigns,adCreatives])),good,'invalid bundle must never replace last-good');
-     else {assert.match(await page.locator('#updated-at').innerText(),/Stale last-good.*actual range/);assert.match(await page.evaluate(()=>lastGoodLabel),/^Stale last-good/);assert.ok(!status.includes('Mixed source generations'));assert.match(status,/pending|not refreshed|partial|available/i);}
-     for(const affected of ['czsk','us','czsk-triage','czsk-promo','czsk-leadgen']){await page.locator(`[data-tab="${affected}"]`).click();assert.equal(await page.locator('#error').isVisible(),true);}
+     else {assert.match(await page.locator('#updated-at').textContent(),/^Data through .*Last refresh/);assert.match(await page.evaluate(()=>lastGoodLabel),/^Data through/);assert.ok(!status.includes('Mixed source generations'));if(staleCase==='partial')assert.match(await page.locator('#updated-at').textContent(),/TGLV partial/);else assert.match(status,/pending|not refreshed|partial|available/i);}
+     for(const affected of ['czsk','us','czsk-triage','czsk-promo','czsk-leadgen']){await page.locator(`[data-tab="${affected}"]`).click();assert.equal(await page.locator('#error').isVisible(),staleCase!=='partial');}
      await page.screenshot({path:path.join(evidence,`${width}-${theme}-${currency}-${staleCase}.png`),fullPage:true});
      freshnessChecks.push({width,theme,currency,scenario:staleCase,status});
      scenario='fresh';await page.evaluate(()=>loadData({force:true}));await ready();assert.ok(!(await page.locator('#updated-at').innerText()).includes('Stale'));
@@ -197,7 +205,7 @@ async function run(){
     scenario='rollover';await page.evaluate(()=>{datePreset='last_7d';updateDateLabel();return loadData({force:true});});
     assert.equal(await page.locator('#panel-czsk-leadgen').isVisible(),true,'coherent retained history remains available under its actual range');
     assert.match(await page.locator('#error').innerText(),/Selected dates.*showing latest available/);
-    assert.match(await page.locator('#updated-at').innerText(),/Stale last-good.*actual range/);
+    assert.match(await page.locator('#updated-at').textContent(),/^Data through .*Last refresh/);
     scenario='fresh';await page.evaluate(()=>loadData({force:true}));await ready();
     await page.locator('[data-tab="wl"]').click();
     const wlGood=await page.locator('#wl-results').innerText();assert.ok(wlGood.length>0);

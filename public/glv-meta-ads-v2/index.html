@@ -3,9 +3,9 @@
 <head>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('glv-mad-v2-theme')==='light'?'light':'dark';}catch{}</script>
 <script src="/glv-meta-ads-v2/dates.js?v=account-isolated-20261115"></script>
-<script src="/glv-meta-ads-v2/freshness.js?v=account-promo-isolated-20261115"></script>
+<script src="/glv-meta-ads-v2/freshness.js?v=simple-status-20261129"></script>
 <script src="/glv-meta-ads/date-policy.js?v=shared-cutoff-20261111"></script>
-<script src="/glv-meta-ads-v2/config.js?v=account-coverage-20261115"></script>
+<script src="/glv-meta-ads-v2/config.js?v=simple-status-20261129"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GLV Meta Ads Pulse</title>
@@ -2058,15 +2058,7 @@ async function apiFetch(type,scope=requestScope()){
   if(type==='promo_concepts'&&!PromoFormat.validConceptPayload(result))throw new Error('Refresh required: concept schema unavailable');
   return result;
 }
-function mainSourceLabel(results){
-  if(results.some(r=>r.status!=='fulfilled'))return 'Partial sources · refresh unavailable';
-  const sources=results.map(r=>r.value);
-  if(sources.some(s=>!Number.isFinite(Date.parse(s.generated_at))||!s.range?.until))return 'Source freshness unavailable';
-  const oldest=sources.map(s=>s.generated_at).sort((a,b)=>Date.parse(a)-Date.parse(b))[0];
-  const ranges=[...new Set(sources.map(s=>s.range.since+' → '+s.range.until))].join(' / ');
-  const stale=sources.some(s=>s.stale||s.coverage_complete===false||Date.now()-Date.parse(s.generated_at)>25*3600000);
-  return (stale?'Stale last-good · ':'Source ')+oldest+' · actual range '+ranges;
-}
+
 function setStatus(msg){const el=document.getElementById('loading-msg');if(el)el.textContent=msg;}
 let loadSequence=0,renderedScope='',sourceErrors={},requestedDay='',lastGoodLabel='',lastGoodSources=null,lastGoodSelection='';
 function historyExpected(scope){return {range:scope.expectedRange||scope.customRange||MadV2Dates.rangeFor(scope.datePreset),currency:reportCurrency,account:reportAccount,available:!scope.customRange&&scope.datePreset!=='last_month',custom:Boolean(scope.customRange)};}
@@ -2101,7 +2093,9 @@ async function loadData({force=false}={}){
       const expected=historyExpected(scope),sources=lastGoodSources.filter(Boolean).map(s=>({...s,requested_range:undefined}));
       const state=MadV2Freshness.bundle(sources,expected);
       renderedScope=scopeKey;showAvailableRange(state.range,expected.range);
-      if(state.warning){errEl.classList.add('notice');errEl.style.display='block';errEl.textContent=state.warning;}
+      lastGoodLabel=MadV2Freshness.label(sources,expected);
+      if(state.notice){errEl.classList.add('notice');errEl.style.display='block';errEl.textContent=state.notice;}
+      document.getElementById('updated-at').title=state.warning||MadV2Freshness.full(state.range);
     }catch(incompatible){/* A different/disjoint scope must remain hidden. */}
   }
   syncLoadingPanels(scopeKey);
@@ -2140,10 +2134,10 @@ async function loadData({force=false}={}){
     if(aggregate.status!=='fulfilled'||daily.status!=='fulfilled')throw new Error(results.filter(r=>r.status==='rejected').map(r=>r.reason.message).join(' | '));
     const campaignSources=[aggregate.value,daily.value];
     const freshness=MadV2Freshness.bundle(campaignSources,expected);
-    sourceErrors={};let usableAds=null;
+    sourceErrors={};let usableAds=null,creativeNotice='';
     try{
       if(ads.status!=='fulfilled')throw ads.reason;
-      const adsState=MadV2Freshness.bundle([...campaignSources,ads.value],expected);usableAds=ads.value;if(adsState.mixed&&!freshness.mixed)freshness.warning=[freshness.warning,'Creatives were refreshed at a different time than campaign totals.'].filter(Boolean).join(' ');
+      const adsState=MadV2Freshness.bundle([...campaignSources,ads.value],expected);usableAds=ads.value;if(adsState.mixed&&!freshness.mixed)freshness.notice=[freshness.notice,'Creatives were refreshed at a different time than campaign totals.'].filter(Boolean).join(' ');
     }catch(error){
       sourceErrors.ads='Creative source unavailable: '+error.message;
       const prior=lastGoodSelection===historySelection(scope)&&lastGoodSources?.[2];
@@ -2153,7 +2147,7 @@ async function loadData({force=false}={}){
         if(!candidate.generation_id||campaignSources.some(s=>s.generation_id!==candidate.generation_id))throw Error('Creative generation mismatch');
         MadV2Freshness.bundle([...campaignSources,candidate],{...expected,custom:false,strict:true});
         usableAds=candidate;delete sourceErrors.ads;
-        freshness.warning+=' Creative refresh unavailable; compatible last-good creatives retained.';
+        creativeNotice='Creative refresh unavailable; compatible last-good creatives retained.';
       }catch(incompatible){/* Do not join facts across generations. */}}
     }
     if(!local){try{browserExtract.put(extractScope(),[...campaignSources,usableAds],{replace:force});}catch(incoherent){/* Independent legacy pieces remain readable but are not an immutable extract. */}}
@@ -2172,7 +2166,8 @@ async function loadData({force=false}={}){
     renderLeadgenKPIs();refreshLeadgenCharts();renderLeadgenTable();
     renderedScope=scopeKey;syncLoadingPanels(scopeKey);
     showAvailableRange(freshness.range,expected.range);
-    lastGoodLabel=(freshness.stale?'Stale last-good · ':'Source ')+campaignSources.map(s=>s.generated_at).sort()[0]+' · actual range '+MadV2Freshness.full(freshness.range);
+    lastGoodLabel=MadV2Freshness.label(campaignSources,expected);
+    document.getElementById('updated-at').title=freshness.warning||MadV2Freshness.full(freshness.range);
     document.getElementById('updated-at').textContent=lastGoodLabel;
     if(!local){
       // Creative detail never gates campaign publication. A superseded request
@@ -2185,10 +2180,10 @@ async function loadData({force=false}={}){
         lastGoodSources=[...campaignSources,payload];
         adCreatives=processCreatives(payload.rows);delete sourceErrors.ads;
         ['czsk','us'].forEach(seg=>{buildCreativeFilters(seg);renderCreatives(seg);});
-        const notices=[freshness.warning].filter(Boolean);errEl.textContent=notices.join(' ');errEl.style.display=notices.length?'block':'none';
-      }).catch(error=>{if(sequence!==loadSequence)return;sourceErrors.ads='Creative source unavailable: '+error.message;errEl.textContent=[freshness.warning,sourceErrors.ads].filter(Boolean).join(' ');errEl.style.display='block';});
+        const notices=[freshness.notice].filter(Boolean);errEl.textContent=notices.join(' ');errEl.style.display=notices.length?'block':'none';errEl.classList.add('notice');
+      }).catch(error=>{if(sequence!==loadSequence)return;sourceErrors.ads='Creative source unavailable: '+error.message;errEl.textContent=[freshness.notice,sourceErrors.ads].filter(Boolean).join(' ');errEl.style.display='block';errEl.classList.remove('notice');});
     }
-    const notices=[freshness.warning,sourceErrors.ads].filter(Boolean);
+    const notices=[freshness.notice,creativeNotice,sourceErrors.ads].filter(Boolean);
     errEl.style.display=notices.length?'block':'none';errEl.textContent=notices.join(' ');errEl.classList.toggle('notice',!sourceErrors.ads);
   }catch(err){
     if(sequence!==loadSequence)return;
@@ -2198,12 +2193,15 @@ async function loadData({force=false}={}){
         const expected=historyExpected(scope);
         const sources=lastGoodSources.filter(Boolean).map(s=>({...s,requested_range:undefined}));
         const state=MadV2Freshness.bundle(sources,expected);
-        renderedScope=scopeKey;retained=true;showAvailableRange(state.range,expected.range);notice=state.warning;
+        renderedScope=scopeKey;retained=true;showAvailableRange(state.range,expected.range);notice=state.notice;
+        lastGoodLabel=MadV2Freshness.label(sources,expected);
+        document.getElementById('updated-at').title=state.warning||MadV2Freshness.full(state.range);
       }catch(incompatible){/* Prior account/currency/range remains hidden, never relabelled. */}
     }
     syncLoadingPanels(scopeKey);
     const status=retained?'Stale last-good retained · '+lastGoodLabel:'No results shown for the selected range. Prior scope retained but hidden.';
-    document.getElementById('updated-at').textContent=retained?status:'Selected range unavailable';
+    document.getElementById('updated-at').textContent=retained?lastGoodLabel:'Selected range unavailable';
+    if(!retained)document.getElementById('updated-at').title='';
     errEl.classList.toggle('notice',retained);errEl.style.display='block';errEl.textContent=[status,notice,'Refresh unavailable: '+(err?.message||err)].filter(Boolean).join(' ');
   }finally{
     if(sequence!==loadSequence)return;
