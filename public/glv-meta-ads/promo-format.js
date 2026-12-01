@@ -6,8 +6,8 @@
   'use strict';
   const CLASSIFICATION_VERSION = 2;
   const INVENTORY_VERSION = 2;
-  const FORMATS = ['Banner','Video','Unknown','Ghost'];
-  const COLORS = {Banner:'#3b82f6',Video:'#a855f7',Unknown:'#f59e0b',Ghost:'#64748b'};
+  const FORMATS = ['Banner','Animated banner','Video','Unknown','Ghost'];
+  const COLORS = {Banner:'#3b82f6','Animated banner':'#14b8a6',Video:'#a855f7',Unknown:'#f59e0b',Ghost:'#64748b'};
   function validDate(value) {
     return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
   }
@@ -42,6 +42,7 @@
     {id:'2026-08-20_2026-08-26',start:'2026-08-20',end:'2026-08-26',label:'Aug Public'},
     {id:'2026-10-07_2026-10-14',start:'2026-10-07',end:'2026-10-14',label:'Oct Menopause'},
     {id:'2026-10-28_2026-11-04',start:'2026-10-28',end:'2026-11-04',label:'Oct/Nov VB2'},
+    {id:'2026-11-25_2026-11-30',start:'2026-11-25',end:'2026-11-30',label:'BFCM'},
   ];
   function monthPeriod(row) {
     const month=row.date.slice(0,7);
@@ -95,11 +96,11 @@
         const inventory=row.asset_inventory;
         const valid=validInventory(inventory);
         if (!valid || !inventory.configured_media_complete) {
-          for (const target of [group.total,group.formats.Banner,group.formats.Video]) target.assetIncomplete=true;
+          for (const target of [group.total,group.formats.Banner,group.formats['Animated banner'],group.formats.Video]) target.assetIncomplete=true;
         }
         if (valid) for (const asset of inventory.assets) {
           group.total.assetKeys.add(asset.key);
-          group.formats[asset.kind === 'image' ? 'Banner' : 'Video'].assetKeys.add(asset.key);
+          group.formats[row.format==='Animated banner'&&asset.kind==='video'?'Animated banner':asset.kind === 'image' ? 'Banner' : 'Video'].assetKeys.add(asset.key);
         }
       }
       for (const target of [group.total,group.formats[row.format]]) {
