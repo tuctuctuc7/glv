@@ -38,6 +38,13 @@ test('Promo audit is bearer-only, bounded, read-only and scope validated',async(
  assert.equal((await invoke(h,query,{})).status,401);assert.equal((await invoke(h,query)).status,200);assert.equal(calls,1);
  assert.equal((await invoke(h,{...query,since:'oops'})).status,400);assert.equal((await invoke(h,{...query,currency:'EUR'})).status,400);
 });
+test('full-history Promo audit uses bounded gzip without losing history or status',async()=>{
+ const data={verified:true,payload:{history:'x'.repeat(5*1024*1024)}},h=createHandler({env,promoAudit:async()=>data});
+ let status,body;const headers={},query={mode:'audit',preset:'promo_history',type:'promo_formats',currency:'CZK',include_payload:'1'};
+ await h({method:'GET',query,headers:{authorization:'Bearer test-only','accept-encoding':'gzip'}},{setHeader(k,v){headers[k]=v;},status(s){status=s;return this;},json(b){body=b;},end(b){body=b;}});
+ assert.equal(status,200);assert.equal(headers['Content-Encoding'],'gzip');assert.equal(JSON.parse(require('node:zlib').gunzipSync(body)).payload.history,data.payload.history);
+ assert.equal((await invoke(h,query)).status,413);
+});
 test('two V2 scheduled paths separate morning and LA-completion passes',()=>{
  const config=require('../vercel.json'),jobs=config.crons.filter(j=>j.path.startsWith('/api/glv-meta-ads-v2/cron'));
  assert.equal(jobs.length,2);assert.ok(jobs.some(j=>j.path==='/api/glv-meta-ads-v2/cron?mode=morning'));assert.ok(jobs.some(j=>j.path==='/api/glv-meta-ads-v2/cron?mode=late'));

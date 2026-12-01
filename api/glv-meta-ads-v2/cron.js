@@ -26,8 +26,8 @@ function createHandler({env=process.env,promoAudit=options=>require('../../lib/g
   try{
    if(isPromo){
     const result=await promoAudit({redis,now:new Date(),type:query.type,currency:query.currency,since:query.since||'2026-03-01',includePayload:query.include_payload==='1'});
-    if(Buffer.byteLength(JSON.stringify(result))>4*1024*1024)return res.status(413).json({error:'Promo audit exceeds response budget; select a narrower since date'});
-    return res.status(result.verified?200:503).json({ok:result.verified===true,read_only:true,...result});
+    res.status(result.verified?200:503);
+    return require('../../lib/glv-promo-response.cjs').send(req,res,{ok:result.verified===true,read_only:true,...result});
    }
    if(readOnly){
     const result=await audit({redis,now:new Date(),includePayload:query.include_payload==='1',...(query.preset?{presets:[query.preset]}:{})});
