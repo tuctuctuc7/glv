@@ -14,18 +14,27 @@
   function validInventory(value) {
     return Boolean(value && value.version === INVENTORY_VERSION && typeof value.configured_media_complete === 'boolean' && Array.isArray(value.assets) && Array.isArray(value.unknown_reasons) && value.unknown_reasons.every(r=>typeof r === 'string') && Array.isArray(value.alternate_video_ids_not_counted) && value.alternate_video_ids_not_counted.every(id=>typeof id === 'string') && (!value.configured_media_complete || (value.assets.length > 0 && !value.unknown_reasons.length && !value.alternate_video_ids_not_counted.length)) && value.assets.every(a=>a && typeof a.id === 'string' && a.id.length > 0 && typeof a.key === 'string' && (a.kind === 'video' ? a.key === `video:${a.id}` : a.kind === 'image' && a.key.startsWith('image:') && a.key.endsWith(`:${a.id}`))));
   }
+  function validImpressions(row) {
+    if(typeof row.impressions==='number'&&Number.isFinite(row.impressions))return row.is_ghost===true||row.impressions>=0;
+    return row.impressions===null&&(row.is_ghost===true
+      ? row.metric_unavailability?.impressions==='unavailable_child_impressions'
+      : row.spend===0&&row.metric_unavailability?.impressions==='omitted_by_meta_zero_spend');
+  }
   function validPayload(data) {
     if (!data || data.schema_version !== 1 || data.classification_version !== CLASSIFICATION_VERSION || data.reconciled !== true || !Array.isArray(data.rows) || !Number.isFinite(Date.parse(data.generated_at)) || !validDate(data.range?.since) || !validDate(data.range?.until) || data.range.since > data.range.until) return false;
     if (data.funnel_version !== undefined && (data.funnel_version !== 1 || !data.rows.every(row=>row && ['link_clicks','landing_page_views','checkouts'].every(k=>typeof row[k]==='number'&&Number.isFinite(row[k])&&(row.is_ghost===true||row[k]>=0))))) return false;
     if (data.inventory_version !== undefined && data.inventory_version !== INVENTORY_VERSION) return false;
+    if(data.rows.some(row=>row?.campaign_day_impressions!==undefined&&!(row.is_ghost===true&&row.impressions===null&&typeof row.campaign_day_impressions==='number'&&Number.isFinite(row.campaign_day_impressions)&&row.campaign_day_impressions>=0)))return false;
+    const unavailableDays=new Set(data.rows.filter(r=>r&&!r.is_ghost&&r.impressions===null).map(r=>JSON.stringify([campaignKey(r),r.date])));
     const seen = new Set();
     return data.rows.every(row => {
       if(row?.is_ghost===true){
-        if(row.format!=='Ghost'||row.reason!=='campaign_day_residual'||row.label!=='Ghost creative — pending Meta reconciliation'||!['campaign_id','campaign_name'].every(k=>typeof row[k]==='string'&&row[k])||!validDate(row.date)||row.date<data.range.since||row.date>data.range.until||['ad_id','ad_name','adset_id','adset_name','asset_inventory'].some(k=>row[k]!==undefined)||!['spend','purchases','revenue','impressions'].every(k=>typeof row[k]==='number'&&Number.isFinite(row[k])))return false;
+        if(row.impressions===null&&!unavailableDays.has(JSON.stringify([campaignKey(row),row.date])))return false;
+        if(row.format!=='Ghost'||row.reason!=='campaign_day_residual'||row.label!=='Ghost creative — pending Meta reconciliation'||!['campaign_id','campaign_name'].every(k=>typeof row[k]==='string'&&row[k])||!validDate(row.date)||row.date<data.range.since||row.date>data.range.until||['ad_id','ad_name','adset_id','adset_name','asset_inventory'].some(k=>row[k]!==undefined)||(!validImpressions(row)||!['spend','purchases','revenue'].every(k=>typeof row[k]==='number'&&Number.isFinite(row[k]))))return false;
         const key=`ghost:${row.campaign_id}|${row.date}`;if(seen.has(key))return false;seen.add(key);return true;
       }
       if(row?.format==='Ghost'||row?.is_ghost!==undefined)return false;
-      if (!row || !['ad_id','ad_name','adset_id','adset_name','campaign_id','campaign_name','reason'].every(k=>typeof row[k] === 'string' && row[k].length > 0) || !FORMATS.includes(row.format) || !validDate(row.date) || row.date < data.range.since || row.date > data.range.until || !['spend','purchases','revenue','impressions'].every(k=>typeof row[k] === 'number' && Number.isFinite(row[k]) && row[k] >= 0)) return false;
+      if (!row || !['ad_id','ad_name','adset_id','adset_name','campaign_id','campaign_name','reason'].every(k=>typeof row[k] === 'string' && row[k].length > 0) || !FORMATS.includes(row.format) || !validDate(row.date) || row.date < data.range.since || row.date > data.range.until || (!validImpressions(row)||!['spend','purchases','revenue'].every(k=>typeof row[k] === 'number' && Number.isFinite(row[k]) && row[k] >= 0))) return false;
       if (row.asset_inventory !== undefined && (data.inventory_version !== INVENTORY_VERSION || !validInventory(row.asset_inventory))) return false;
       const key=`${row.ad_id}|${row.date}`;
       if (seen.has(key)) return false;
@@ -83,13 +92,29 @@
     }
     return aggregateMix(rows.filter(row=>['spend','purchases','revenue','impressions'].some(key=>row[key]!==0)),row=>campaigns.get(campaignKey(row)).period);
   }
+  // Only call on complete campaign/day populations, never a creative/format slice.
+  // A parent's observed total is not a measured Ghost or ad impression count.
+  function campaignImpressions(rows) {
+    const days=new Map();
+    for(const row of rows){
+      const key=JSON.stringify([campaignKey(row),row.date]);
+      const day=days.get(key)||{sum:0,authority:null};
+      day.sum=day.sum===null||row.impressions===null?null:day.sum+row.impressions;
+      if(row.is_ghost&&Number.isFinite(row.campaign_day_impressions))day.authority=row.campaign_day_impressions;
+      days.set(key,day);
+    }
+    let total=0;
+    for(const day of days.values()){const value=day.authority===null?day.sum:day.authority;if(value===null)return null;total+=value;}
+    return total;
+  }
   function aggregateMix(rows,periodFor) {
-    const months = new Map();
+    const months = new Map(),periodRows=new Map();
     const empty = () => ({spend:0,purchases:0,revenue:0,impressions:0,spend_czk:0,revenue_czk:0,ads:new Set(),assetKeys:new Set(),assetIncomplete:false});
     for (const row of rows) {
       const period=periodFor(row);
       if (!months.has(period.id)) months.set(period.id,{...period,total:empty(),formats:Object.fromEntries(FORMATS.map(f=>[f,empty()]))});
       const group=months.get(period.id);
+      if(!periodRows.has(period.id))periodRows.set(period.id,[]);periodRows.get(period.id).push(row);
       if (period.sort < group.sort) group.sort=period.sort;
       // Carryover purchases remain in performance, not media membership.
       if (!row.is_ghost && (row.spend > 0 || row.impressions > 0)) {
@@ -104,12 +129,13 @@
         }
       }
       for (const target of [group.total,group.formats[row.format]]) {
-        for (const metric of ['spend','purchases','revenue','impressions']) target[metric]+=row[metric];
+        for (const metric of ['spend','purchases','revenue','impressions']) target[metric]=target[metric]===null||row[metric]===null?null:target[metric]+row[metric];
         target.spend_czk+=czkValue(row,'spend'); target.revenue_czk+=czkValue(row,'revenue');
         if(!row.is_ghost) target.ads.add(row.ad_id);
       }
     }
     return [...months.values()].sort((a,b)=>a.sort.localeCompare(b.sort)||a.id.localeCompare(b.id)).map(group=>{
+      group.total.impressions=campaignImpressions(periodRows.get(group.id));
       for (const target of [group.total,...Object.values(group.formats)]) {
         target.ads=target.ads.size;
         target.assets=target.assetKeys.size || (target.assetIncomplete ? null : 0);
@@ -132,5 +158,5 @@
     return row[key]*(row.report_currency==='USD'?row.fx.czk_per_usd:1);
   }
   const hasFinancialContribution=row=>(Math.abs(czkValue(row,'revenue'))>1e-8&&Math.abs(row.purchases)>1e-8)||Math.abs(czkValue(row,'spend'))>10+1e-8;
-  return { czkValue, hasFinancialContribution, INVENTORY_VERSION, CLASSIFICATION_VERSION, FORMATS, COLORS, validDate, validPayload, validConceptPayload, monthlyMix, promoMix };
+  return { campaignImpressions, czkValue, hasFinancialContribution, INVENTORY_VERSION, CLASSIFICATION_VERSION, FORMATS, COLORS, validDate, validPayload, validConceptPayload, monthlyMix, promoMix };
 });

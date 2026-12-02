@@ -12,8 +12,12 @@
    const keys=Object.keys(row).filter(k=>k==='amount_spent'||k==='impressions'||k.startsWith('actions:')||k.startsWith('action_values:')||k.startsWith('video_'));
    if(!groups.has(key))groups.set(key,{...row,...Object.fromEntries(keys.map(k=>[k,0])),amount_spent:0,impressions:0,reach:null,frequency:null,date_start:range.since,date_stop:range.until,creator_rows:[],...(row.native?{native:Object.fromEntries(Object.keys(row.native).map(k=>[k,0])),daily_provenance:[]}: {})});
    const out=groups.get(key);
-   for(const k of keys){if(!Number.isFinite(Number(row[k])))throw Error('Invalid additive fact');out[k]=(out[k]||0)+Number(row[k]);}
-   if(row.native){for(const k of Object.keys(row.native))out.native[k]+=Number(row.native[k]);out.daily_provenance.push({date:row.date_start,native:row.native,fx:row.fx});delete out.fx;}
+   for(const k of keys){
+    if(k==='impressions'&&row[k]===null&&['number','string'].includes(typeof row.amount_spent)&&String(row.amount_spent).trim()!==''&&Number(row.amount_spent)===0&&row.metric_unavailability?.impressions==='omitted_by_meta_zero_spend'){out[k]=null;out.metric_unavailability={...out.metric_unavailability,impressions:row.metric_unavailability.impressions};continue;}
+    if(k==='impressions'&&row[k]===null||!Number.isFinite(Number(row[k])))throw Error('Invalid additive fact');
+    out[k]=out[k]===null?null:(out[k]||0)+Number(row[k]);
+   }
+   if(row.native){for(const k of Object.keys(row.native))out.native[k]=out.native[k]===null||(k==='impressions'&&row.native[k]===null&&out.impressions===null)?null:out.native[k]+Number(row.native[k]);out.daily_provenance.push({date:row.date_start,native:row.native,fx:row.fx});delete out.fx;}
    out.creator_rows.push(...(row.creator_rows||[]));if(row.creator_issue)out.creator_issue=row.creator_issue;
   }
   return [...groups.values()].map(row=>({...row,creator_rows:aggregateDaily(row.creator_rows,range)}));

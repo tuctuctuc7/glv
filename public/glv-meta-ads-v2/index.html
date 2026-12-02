@@ -320,16 +320,16 @@ body{background:radial-gradient(circle at 84% -10%,rgba(91,183,242,.14),transpar
 .err.notice{color:var(--ink);background:color-mix(in srgb,#d4a017 12%,var(--surface));border:1px solid color-mix(in srgb,#d4a017 45%,var(--line));padding:10px 14px;text-align:left;font-size:12.5px;line-height:1.5}
 </style>
 <link rel="stylesheet" href="/glv-meta-ads/promo-format.css?v=ghost-reconciliation-20261103">
-<script src="/glv-meta-ads/promo-format.js?v=promo-native-formats-20261201"></script>
-<script src="/glv-meta-ads/promo-concepts.js?v=promo-native-formats-20261201"></script>
+<script src="/glv-meta-ads/promo-format.js?v=missing-impressions-20261202"></script>
+<script src="/glv-meta-ads/promo-concepts.js?v=missing-impressions-20261202"></script>
 <script src="/glv-meta-ads/notice-policy.js?v=notices-20261130"></script>
-<script src="/glv-meta-ads-v2/promo-concepts-ui.js?v=notices-20261130"></script>
+<script src="/glv-meta-ads-v2/promo-concepts-ui.js?v=missing-impressions-20261202"></script>
 <link rel="stylesheet" href="/glv-meta-ads/promo-concepts.css?v=concept-total-color-20261014">
 <script src="/glv-meta-ads-v2/promo-format-ui.js?v=notices-20261130"></script>
 <script src="/glv-meta-ads/shared-ui.js?v=zero-axis-20261128"></script>
 <script src="/glv-meta-ads/presentation.js?v=shared-ui-20261111"></script>
 <script src="/glv-meta-ads/session-cache.js?v=ghost-reconciliation-20261103"></script>
-<script src="/glv-meta-ads/browser-extract.js?v=extract-20261125"></script>
+<script src="/glv-meta-ads/browser-extract.js?v=missing-impressions-20261202"></script>
 <link rel="stylesheet" href="/glv-meta-ads/section-info.css?v=notices-20261130">
 <link rel="stylesheet" href="/glv-meta-ads/wl-report.css?v=partnership-v3">
 <script src="/glv-meta-ads-v2/wl-report.js?v=ad-creator-parity-2"></script>
@@ -950,7 +950,7 @@ function aggregate(rows){
   return {
     spend:rows.reduce((s,r)=>s+r.spend,0),lp:rows.reduce((s,r)=>s+r.lp,0),
     purchases:rows.reduce((s,r)=>s+r.purchases,0),checkouts:rows.reduce((s,r)=>s+r.checkouts,0),leads:rows.reduce((s,r)=>s+r.leads,0),
-    revenue:rows.reduce((s,r)=>s+r.revenue,0),impressions:rows.reduce((s,r)=>s+r.impressions,0),reach:rows.some(r=>r.reach===null)?null:rows.reduce((s,r)=>s+(r.reach||0),0),
+    revenue:rows.reduce((s,r)=>s+r.revenue,0),impressions:rows.some(r=>r.impressions===null)?null:rows.reduce((s,r)=>s+r.impressions,0),reach:rows.some(r=>r.reach===null)?null:rows.reduce((s,r)=>s+(r.reach||0),0),
     linkClicks:rows.reduce((s,r)=>s+r.linkClicks,0),outboundClicks:rows.reduce((s,r)=>s+(r.outboundClicks||0),0),
   };
 }
@@ -968,9 +968,9 @@ function calcMetrics(a){
   const lp2pur=a.lp>0?a.purchases/a.lp*100:0;
   const costChk=a.checkouts>0?a.spend/a.checkouts:0;
   const costLp=a.lp>0?a.spend/a.lp:0;
-  const ctr=a.impressions>0?a.linkClicks/a.impressions*100:0;
-  const cpm=a.impressions>0?a.spend/a.impressions*1000:0;
-  const frequency=a.reach===null?null:a.reach>0?a.impressions/a.reach:0;
+  const ctr=a.impressions===null?null:a.impressions>0?a.linkClicks/a.impressions*100:0;
+  const cpm=a.impressions===null?null:a.impressions>0?a.spend/a.impressions*1000:0;
+  const frequency=a.reach===null||a.impressions===null?null:a.reach>0?a.impressions/a.reach:0;
   const cpl=a.leads>0?a.spend/a.leads:0;
   const lp2lead=a.lp>0?a.leads/a.lp*100:0;
   return{roas,cpa,aov,cvr,lp2co,co2pur,lp2pur,costChk,costLp,ctr,cpm,frequency,cpl,lp2lead};
@@ -1129,7 +1129,7 @@ function processRow(r){
     purchases:parseAmt(r['actions:omni_purchase']),checkouts:parseAmt(r['actions:initiate_checkout']),
     leads:parseAmt(r['actions:lead']),
     linkClicks:parseAmt(r['actions:link_click']),outboundClicks:parseAmt(r['actions:outbound_click']),revenue:parseAmt(r['action_values:omni_purchase']),
-    impressions:parseNum(r.impressions),reach:r.reach==null?null:parseNum(r.reach),
+    impressions:r.impressions==null?null:parseNum(r.impressions),reach:r.reach==null?null:parseNum(r.reach),
   };
 }
 function creatorMetadata(r,seg,date){
@@ -1162,15 +1162,15 @@ function processCreatives(rawRows){
     const purchases=parseNum(r['actions:omni_purchase']),checkouts=parseNum(r['actions:initiate_checkout']);
     const leads=parseNum(r['actions:lead']);
     const linkClicks=parseNum(r['actions:link_click']),revenue=parseAmt(r['action_values:omni_purchase']);
-    const impressions=parseNum(r.impressions),thruplay=parseNum(r.video_thruplay_watched_actions);
+    const impressions=r.impressions==null?null:parseNum(r.impressions),thruplay=parseNum(r.video_thruplay_watched_actions);
     const v3sec=parseNum(r.video_3_sec_watched_actions);
     const campInfo=campaignMeta[r.campaign_id]||{};
     const isVideo=thruplay>0||v3sec>0;
     const campaignName=r.campaign_name||campInfo.name||'';
     return{id:r.id,name:r.name,status:r.status,campaignId:r.campaign_id,campaignName,adName:r.name,adsetName:r.adset_name||'',creator:GlvWlReport.resolveCreator(campaignName,r.adset_name,r.name).creator,campaignCode:campaignCode(campaignName,r.account_label),type:isVideo?'Video':'Static',
       segment:r.account_label==='TGLV'||r.market==='US'?'us':campInfo.segment||'czsk',spend,lp,purchases,checkouts,leads,linkClicks,revenue,impressions,isVideo,
-      hookRate:impressions>0?v3sec/impressions*100:0,holdRate:impressions>0?thruplay/impressions*100:0};
-  }).filter(c=>c.spend>0);
+      hookRate:impressions===null?null:impressions>0?v3sec/impressions*100:0,holdRate:impressions===null?null:impressions>0?thruplay/impressions*100:0};
+  }).filter(c=>['spend','purchases','revenue','lp','checkouts','leads','linkClicks','impressions'].some(k=>c[k]>0));
 }
 function getSegmentRows(seg,source='daily'){
   return(source==='daily'?dailyCampaigns:aggregateCampaigns).filter(r=>r.segment===seg);
@@ -1268,7 +1268,7 @@ function byPromoGroup(rows){
     const key=promoPresentationKey(r);
     const d=map[key]||(map[key]=emptyAgg(null,key));
     d.spend+=r.spend;d.lp+=r.lp;d.purchases+=r.purchases;d.checkouts+=r.checkouts;d.leads+=r.leads;
-    d.linkClicks+=r.linkClicks;d.outboundClicks+=(r.outboundClicks||0);d.revenue+=r.revenue;d.impressions+=r.impressions;d.reach=d.reach===null||r.reach===null?null:d.reach+(r.reach||0);
+    d.linkClicks+=r.linkClicks;d.outboundClicks+=(r.outboundClicks||0);d.revenue+=r.revenue;d.impressions=d.impressions===null||r.impressions===null?null:d.impressions+r.impressions;d.reach=d.reach===null||r.reach===null?null:d.reach+(r.reach||0);
   }
   return [...activePromoGroups().map(g=>map[g.key]),...(map['wl-ghost']&&!wlGhostVisible?[map['wl-ghost']]:[])];
 }
@@ -1285,7 +1285,7 @@ function byDateGroupFiltered(rows,selectedIds){
     if(!map[mapKey])map[mapKey]=emptyAgg(r.date,key);
     const d=map[mapKey];
     d.spend+=r.spend;d.lp+=r.lp;d.purchases+=r.purchases;d.checkouts+=r.checkouts;d.leads+=r.leads;
-    d.linkClicks+=r.linkClicks;d.outboundClicks+=(r.outboundClicks||0);d.revenue+=r.revenue;d.impressions+=r.impressions;d.reach=d.reach===null||r.reach===null?null:d.reach+(r.reach||0);
+    d.linkClicks+=r.linkClicks;d.outboundClicks+=(r.outboundClicks||0);d.revenue+=r.revenue;d.impressions=d.impressions===null||r.impressions===null?null:d.impressions+r.impressions;d.reach=d.reach===null||r.reach===null?null:d.reach+(r.reach||0);
   }
   return Object.values(map).sort((a,b)=>a.date===b.date?activePromoGroups().findIndex(g=>g.key===a.group)-activePromoGroups().findIndex(g=>g.key===b.group):a.date<b.date?-1:1);
 }
@@ -1297,7 +1297,7 @@ function byDate(rows,selectedIds){
     if(!map[r.date])map[r.date]={date:r.date,spend:0,lp:0,purchases:0,checkouts:0,leads:0,linkClicks:0,outboundClicks:0,revenue:0,impressions:0,reach:0};
     const d=map[r.date];
     d.spend+=r.spend;d.lp+=r.lp;d.purchases+=r.purchases;d.checkouts+=r.checkouts;d.leads+=r.leads;
-    d.linkClicks+=r.linkClicks;d.outboundClicks+=(r.outboundClicks||0);d.revenue+=r.revenue;d.impressions+=r.impressions;d.reach=d.reach===null||r.reach===null?null:d.reach+(r.reach||0);
+    d.linkClicks+=r.linkClicks;d.outboundClicks+=(r.outboundClicks||0);d.revenue+=r.revenue;d.impressions=d.impressions===null||r.impressions===null?null:d.impressions+r.impressions;d.reach=d.reach===null||r.reach===null?null:d.reach+(r.reach||0);
   }
   return Object.values(map).sort((a,b)=>a.date<b.date?-1:1);
 }
@@ -1317,7 +1317,7 @@ function byPeriod(rows,selectedIds,grain='day'){
     if(!map[key])map[key]={date:key,spend:0,lp:0,purchases:0,checkouts:0,leads:0,linkClicks:0,outboundClicks:0,revenue:0,impressions:0,reach:0};
     const d=map[key];
     d.spend+=r.spend;d.lp+=r.lp;d.purchases+=r.purchases;d.checkouts+=r.checkouts;d.leads+=r.leads;
-    d.linkClicks+=r.linkClicks;d.outboundClicks+=(r.outboundClicks||0);d.revenue+=r.revenue;d.impressions+=r.impressions;d.reach=d.reach===null||r.reach===null?null:d.reach+(r.reach||0);
+    d.linkClicks+=r.linkClicks;d.outboundClicks+=(r.outboundClicks||0);d.revenue+=r.revenue;d.impressions=d.impressions===null||r.impressions===null?null:d.impressions+r.impressions;d.reach=d.reach===null||r.reach===null?null:d.reach+(r.reach||0);
   }
   return Object.values(map).sort((a,b)=>a.date<b.date?-1:1);
 }
@@ -1608,7 +1608,7 @@ function refreshPromoCharts(){
 
 function addToAgg(target,row){
   target.spend+=row.spend;target.lp+=row.lp;target.purchases+=row.purchases;target.checkouts+=row.checkouts;target.leads+=row.leads;
-  target.linkClicks+=row.linkClicks;target.outboundClicks+=(row.outboundClicks||0);target.revenue+=row.revenue;target.impressions+=row.impressions;target.reach=target.reach===null||row.reach==null?null:target.reach+row.reach;
+  target.linkClicks+=row.linkClicks;target.outboundClicks+=(row.outboundClicks||0);target.revenue+=row.revenue;target.impressions=target.impressions===null||row.impressions===null?null:target.impressions+row.impressions;target.reach=target.reach===null||row.reach==null?null:target.reach+row.reach;
 }
 function byLeadgenGroup(rows){
   const map={};
@@ -1839,7 +1839,7 @@ function sumPromoRows(rows,date=null,group=null){
   const total=emptyAgg(date,group);
   for(const r of rows){
     total.spend+=r.spend;total.lp+=r.lp;total.purchases+=r.purchases;total.checkouts+=r.checkouts;total.leads+=r.leads;
-    total.linkClicks+=r.linkClicks;total.outboundClicks+=(r.outboundClicks||0);total.revenue+=r.revenue;total.impressions+=r.impressions;total.reach=total.reach===null||r.reach===null?null:total.reach+(r.reach||0);
+    total.linkClicks+=r.linkClicks;total.outboundClicks+=(r.outboundClicks||0);total.revenue+=r.revenue;total.impressions=total.impressions===null||r.impressions===null?null:total.impressions+r.impressions;total.reach=total.reach===null||r.reach===null?null:total.reach+(r.reach||0);
   }
   return total;
 }
@@ -1994,7 +1994,7 @@ function renderCreatives(seg){
   renderCreatorWarning(seg);
   if(renderSourceEmpty('creative-'+seg,'ads'))return;
   const campFilter=filterState[seg+'-creative'];const typeFilter=creativeTypeFilter[seg];
-  let creatives=filterTabRows(seg,adCreatives.filter(c=>c.segment===seg&&c.spend>0));
+  let creatives=filterTabRows(seg,adCreatives.filter(c=>c.segment===seg));
   if(seg==='czsk'&&!includeLeadGen)creatives=creatives.filter(c=>!isLeadGen(c.campaignName));
   if(seg==='czsk'&&includeLeadGen)creatives=creatives.map(c=>isLeadGen(c.campaignName)?spendOnlyRow(c):c);
   if(campFilter)creatives=creatives.filter(c=>campFilter.has(c.campaignId));

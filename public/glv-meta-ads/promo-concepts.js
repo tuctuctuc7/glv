@@ -13,9 +13,10 @@
   }
   const ratio=(a,b,scale=1)=>b>0?a/b*scale:null;
   const metrics=(g,totals)=>({...g,spendShare:ratio(g.spend,totals.spend,100),purchaseShare:ratio(g.purchases,totals.purchases,100),roas:ratio(g.revenue,g.spend),ctr:ratio(g.link_clicks,g.impressions,100),costLP:ratio(g.spend,g.landing_page_views),lpCheckout:ratio(g.checkouts,g.landing_page_views,100),checkoutPurchase:ratio(g.purchases,g.checkouts,100),cvr:ratio(g.purchases,g.landing_page_views,100)});
-  function total(rows){
+  function total(rows,rawRows=rows){
     if(!rows.length)return null;
-    const sum=Object.fromEntries(inputs.map(k=>[k,rows.reduce((s,r)=>s+r[k],0)]));
+    const sum=Object.fromEntries(inputs.map(k=>[k,rows.reduce((s,r)=>s===null||r[k]===null?null:s+r[k],0)]));
+    sum.impressions=format.campaignImpressions(rawRows);
     return metrics({label:'Total',...sum},sum);
   }
   function aggregate(rows,selected){
@@ -23,7 +24,7 @@
     for(const r of rows.filter(r=>eligible(r)&&selected.includes(r.campaign_id))){
       const id=r.is_ghost?{label:r.label,key:'ghost',is_ghost:true,warning:'Signed reconciliation adjustment; not an observed creative or concept'}:identity(r.ad_name),key=JSON.stringify([r.campaign_id,id.key]);
       if(!groups.has(key))groups.set(key,{key,...id,campaign_id:r.campaign_id,campaign_name:r.campaign_name,spend_czk:0,revenue_czk:0,...Object.fromEntries(inputs.map(k=>[k,0]))});
-      const g=groups.get(key);g.spend_czk+=format.czkValue(r,'spend');g.revenue_czk+=format.czkValue(r,'revenue');for(const k of inputs)g[k]+=r[k];totals.spend+=r.spend;totals.purchases+=r.purchases;
+      const g=groups.get(key);g.spend_czk+=format.czkValue(r,'spend');g.revenue_czk+=format.czkValue(r,'revenue');for(const k of inputs)g[k]=g[k]===null||r[k]===null?null:g[k]+r[k];totals.spend+=r.spend;totals.purchases+=r.purchases;
     }
     return [...groups.values()].map(g=>{const result=metrics(g,totals);if(g.is_ghost)for(const key of ['roas','ctr','costLP','lpCheckout','checkoutPurchase','cvr'])result[key]=null;return result;});
   }
