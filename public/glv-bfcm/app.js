@@ -141,7 +141,7 @@
     const table=document.querySelector('table');
     table.classList.toggle('period-table',grouped);
     table.querySelector('colgroup')?.remove();
-    if(grouped){const columns=node('colgroup');for(let i=0;i<15;i++){const col=node('col');col.style.width=i===0?'var(--concept-width,260px)':'114px';columns.append(col);}table.prepend(columns);}
+    if(grouped){const columns=node('colgroup');for(let i=0;i<15;i++){const col=node('col');if(i===0)col.style.width='var(--concept-width,150px)';columns.append(col);}table.prepend(columns);}
     const dimension=node('th',view==='campaign'?'Campaign':view==='detail'?'Concept / campaign':'Concept');
     dimension.id='dimension';dimension.scope='col';if(grouped)dimension.rowSpan=2;top.append(dimension);
     for(const period of grouped?periods:[{key:''}]) {

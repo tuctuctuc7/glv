@@ -25,15 +25,13 @@
 [data-theme="light"] .range-controls :focus-visible{outline-color:#fff}
 #notice{overflow-wrap:anywhere}
 .views{flex-wrap:wrap}
-.period-table{min-width:1856px;width:1856px;--concept-width:260px}
-.table-scroll:has(.period-table){scroll-padding-inline-start:270px}
-@media(max-width:650px){.period-table{--concept-width:140px;min-width:1736px;width:1736px}.table-scroll:has(.period-table){scroll-padding-inline-start:150px}}
-.period-table thead tr:first-child th{height:124px}
-.period-table thead tr:nth-child(2) th{top:124px}
-.period-label{position:sticky;left:calc(var(--concept-width) + 14px);width:220px;text-align:left;white-space:normal;line-height:1.4}
-@media(max-width:650px){.period-label{width:120px}}
+.period-table{table-layout:auto;min-width:1160px;width:100%;--concept-width:150px}
+.table-scroll:has(.period-table){scroll-padding-inline-start:160px}
+.period-table thead tr:first-child th{height:72px}
+.period-table thead tr:nth-child(2) th{top:72px}
+.period-label{text-align:left;white-space:normal;line-height:1.4}
 .period-table thead [scope=colgroup]{text-align:center;position:sticky;left:auto;border-left:1px solid var(--line)}
-.period-table thead tr:nth-child(2) th:first-child{position:sticky;left:auto;width:100px;z-index:2;text-align:right}
+.period-table thead tr:nth-child(2) th:first-child{position:sticky;left:auto;width:auto;z-index:2;text-align:right}
 .period-table thead #dimension{z-index:4}
 .period-table tbody td:nth-child(2),.period-table tbody td:nth-child(9){border-left:1px solid var(--line)}
 @media(max-width:800px){.range-controls{grid-template-columns:repeat(2,minmax(0,180px))}.range-controls .daily-toggle{grid-column:1/-1}}
@@ -46,3 +44,25 @@
  .views button{min-width:0;overflow-wrap:anywhere}
 }
 @media(forced-colors:active){.daily-toggle input{appearance:auto;-webkit-appearance:auto}.daily-toggle input::before{display:none}.range-controls .date-field{border-color:ButtonText}.range-controls .date-field:focus-within{outline-color:Highlight}}
+
+/* Use the screen for data, not decorative outer gutters. */
+main,[data-theme="light"] main{max-width:none;width:calc(100% - 24px);margin:12px auto;padding:18px 12px}
+th,td{padding:8px 6px}
+table{min-width:760px}
+th:first-child{width:200px}
+.period-table th:first-child{width:var(--concept-width)}
+.period-table th,.period-table td{width:auto}
+.period-table td{white-space:nowrap}
+.period-table .metric-sort{gap:3px;letter-spacing:0}
+.period-table thead th{letter-spacing:0}
+.period-table .sort-label{white-space:normal}
+.toolbar,[data-theme="light"] .toolbar{padding:10px}
+.table-meta{padding:8px 10px}
+@media(min-width:1101px){.kpis{grid-template-columns:minmax(190px,1.3fr) repeat(6,minmax(0,1fr))}}
+@media(min-width:1220px){.swipe{display:none}}
+@media(max-width:650px){
+ main,[data-theme="light"] main{width:calc(100% - 12px);margin:6px auto;padding:14px 8px}
+ th:first-child{width:150px}
+ .period-table{--concept-width:140px}
+ .table-scroll:has(.period-table){scroll-padding-inline-start:150px}
+}
