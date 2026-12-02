@@ -322,6 +322,42 @@ async function refreshPromoFormatCache(token, includeToday = false, fetcher = bo
     months:monthlyMix(payload.rows).map(m=>({month:m.month,images:m.formats.Banner.assets,videos:m.formats.Video.assets,total:m.total.assets,status:m.total.asset_status}))};
 }
 
+// Owner-only continuation receipt. Never infer completion from fresh-looking
+// working keys: bind all working and immutable published bytes to a verified run.
+const continuationKey=preset=>`glv:v1:continuation:${preset}`;
+async function reusePreset(fetcher,preset,includeToday,now){
+  try{
+    const history=require('../../lib/glv-history-v1.cjs');
+    const {day}=require('../../public/glv-meta-ads/v1-dates.js');
+    const read=async key=>(await redisCommand(fetcher,'GET',key)).result;
+    const receipt=JSON.parse(await read(continuationKey(preset)));
+    if(receipt?.version!==1||receipt.day!==day(now)||receipt.includeToday!==includeToday)return null;
+    const stats=receipt.stats,range=monthRange(preset,includeToday,now);
+    if(stats?.preset!==preset||stats.bundle_readback_verified!==true)return null;
+    const manifestBytes=await read(history.key(preset));
+    if(hash(manifestBytes)!==stats.publication_sha256)return null;
+    const manifest=JSON.parse(manifestBytes),pieces={};
+    if(manifest.version!==1||JSON.stringify(manifest.range)!==JSON.stringify(range))return null;
+    for(const type of ['aggregate','daily','ads']){
+      const source=stats[type],ref=manifest.refs?.[type];
+      if(!ref||ref.key!==`${history.key(preset)}:piece:${type}:${ref.sha256}`)return null;
+      const bytes=await read(`glv:${type}:${preset}`),published=await read(ref.key);
+      if(hash(bytes)!==source?.cache_sha256||hash(published)!==ref.sha256||stats.publication_hashes?.[ref.key]!==ref.sha256)return null;
+      const payload=JSON.parse(bytes);pieces[type]=JSON.parse(published);
+      const {generation_id,...publishedSource}=pieces[type];
+      if(JSON.stringify(payload)!==JSON.stringify(publishedSource)||!history.valid(type,payload,now))return null;
+      if(payload.range.since!==range.since||payload.range.until!==range.until||day(new Date(payload.generated_at))!==day(now))return null;
+      if(source.generated_at!==payload.generated_at||source.readback_verified!==true||source.creator_complete!==true)return null;
+      if(type!=='ads'&&(!creatorFactsComplete(payload.rows)||creatorAttributionDiagnostics(payload.rows).unresolved_facts>0))return null;
+      if(type==='ads'&&readbackCreators(payload.rows,type).unresolved_facts>0)return null;
+      for(const key of [`glv:${type}:${preset}`,ref.key])if((await redisCommand(fetcher,'TTL',key)).result!==-1)return null;
+    }
+    history.validate(pieces);
+    if((await redisCommand(fetcher,'TTL',history.key(preset))).result!==-1)return null;
+    return {errors:[],stats:{...stats,reused:true}};
+  }catch{return null;}
+}
+
 async function runRefresh(token, includeToday, {timeoutMs = 270000,fullHistory=false} = {}) {
   const deadline=Date.now()+timeoutMs;
   const fetcher = require('../../lib/glv-meta-retry.cjs').metaRetryFetcher(boundedFetcher(deadline),deadline);
@@ -348,8 +384,17 @@ async function runRefresh(token, includeToday, {timeoutMs = 270000,fullHistory=f
   const formatRefresh = refreshPromoFormatCache(token,includeToday,fetcher,{fullHistory}).then(
     stats=>({stats}), error=>({error:error.message})
   );
-  for (const preset of PRESETS) {
-    const result = await fetchAndCache(token, preset, includeToday,fetcher,{fullHistory:forcePresets,retained:true});
+  // WL's historical default must not sit behind every rolling preset.
+  for (const preset of ['last_month',...PRESETS.filter(p=>p!=='last_month')]) {
+    const now=new Date();
+    // Explicit partial-day/force requests and durable pending force intent
+    // always extract; ordinary continuations alone may reuse complete bundles.
+    const reused=!includeToday&&!forcePresets?await reusePreset(fetcher,preset,includeToday,now):null;
+    const result = reused||await fetchAndCache(token, preset, includeToday,fetcher,{fullHistory:forcePresets,retained:true});
+    if(!reused&&!result.errors.length){
+      try{await writeVerifiedCache(fetcher,continuationKey(preset),{version:1,day:require('../../public/glv-meta-ads/v1-dates.js').day(now),includeToday,stats:result.stats});}
+      catch{result.errors.push(`continuation/${preset}: readback failed`);}
+    }
     allErrors.push(...result.errors);
     summaries.push(result.stats);
   }
