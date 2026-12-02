@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02 12:37 UTC",
+  "updated_at": "2026-12-02 14:03 UTC",
   "source": {
     "tab": "Daily",
     "phase_calendar_sheet_id": "18oXDGQaE2p8E_G3PGHJwaYsl0CFM0eE9pVd-ju19edY",
@@ -12298,7 +12298,7 @@
       "unique_visitors": 16873,
       "new_customers": 367,
       "returning_customers": 721,
-      "new_customer_revenue": 48842.0,
+      "new_customer_revenue": 49995.0,
       "influ_revenue": 0.0
     },
     {
@@ -12334,7 +12334,7 @@
       "unique_visitors": 10874,
       "new_customers": 271,
       "returning_customers": 528,
-      "new_customer_revenue": 38134.0,
+      "new_customer_revenue": 38704.0,
       "influ_revenue": 0.0
     },
     {
@@ -12370,7 +12370,7 @@
       "unique_visitors": 8555,
       "new_customers": 107,
       "returning_customers": 84,
-      "new_customer_revenue": 14605.0,
+      "new_customer_revenue": 12934.0,
       "influ_revenue": 0.0
     },
     {
@@ -12406,7 +12406,7 @@
       "unique_visitors": 4463,
       "new_customers": 88,
       "returning_customers": 58,
-      "new_customer_revenue": 11977.0,
+      "new_customer_revenue": 12187.0,
       "influ_revenue": 0.0
     },
     {
@@ -12436,13 +12436,13 @@
     {
       "date": "2026-11-29",
       "region": "czsk",
-      "revenue": 43862.0,
+      "revenue": 44250.0,
       "spend": 9729.0,
-      "purchases": 347,
+      "purchases": 350,
       "unique_visitors": 5877,
-      "new_customers": 160,
+      "new_customers": 163,
       "returning_customers": 187,
-      "new_customer_revenue": 18677.0,
+      "new_customer_revenue": 20375.0,
       "influ_revenue": 0.0
     },
     {
@@ -12478,7 +12478,7 @@
       "unique_visitors": 2552,
       "new_customers": 70,
       "returning_customers": 50,
-      "new_customer_revenue": 9792.0,
+      "new_customer_revenue": 9007.0,
       "influ_revenue": 0.0
     },
     {
@@ -12514,7 +12514,7 @@
       "unique_visitors": 1436,
       "new_customers": 5,
       "returning_customers": 2,
-      "new_customer_revenue": 1473.0,
+      "new_customer_revenue": 684.0,
       "influ_revenue": 0.0
     },
     {
