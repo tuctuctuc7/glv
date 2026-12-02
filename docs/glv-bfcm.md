@@ -1,4 +1,20 @@
-# GLV BFCM live promo report
+# GLV BFCM frozen promo report
+
+## Final contract — November 25–30, 2026
+
+The promo is closed. The API reads a single private immutable Redis snapshot, pinned by SHA-256, account, exact dates, extraction/freeze timestamps and row counts. The snapshot was extracted after the final Prague day completed. There is no Meta call, writable storage credential fallback, cache-expiry refresh, mutation endpoint, or BFCM cron in the final runtime. Existing shared GLV/MAD schedules remain unchanged.
+
+`GET /api/glv-bfcm/data` retains the GLV cookie/server-bearer authentication and returns `schema_version: glv-bfcm/frozen-v1`, `reporting_period: frozen`, `daily_breakdown: true`, `partial_day: false`, and the full November 25–30 interval. Query parameters are rejected with 400; every date/filter/daily/view change is calculated from the already loaded snapshot in the browser. Reloading reads the same immutable object, never Meta. Missing/corrupt storage fails closed with 503. The required storage pair is `KV_REST_API_URL` + `KV_REST_API_READ_ONLY_TOKEN`, never a write-capable fallback. The final function does not import the historical live extractor.
+
+The Refresh button is removed. Dates default to the final promo interval and cannot advance beyond November 30. Existing Concepts, Campaign + concept and Campaigns views are preserved. The additional Private / Public view places the same seven metrics under two column groups: **Private: November 25–26** and **Public: November 27–30**, inclusive and disjoint. Selected dates intersect these fixed groups; group ratios derive from summed absolute metrics, and overall KPIs count selected dates only once. Monetary columns remain CZK. All creative concepts remain available, including CC, PAC and AI families.
+
+Exact ad `120251131923860687` maps to **AI Cartoon: Last Day** before general naming rules. No other ad is renamed by fuzzy matching. The final snapshot includes this mapping.
+
+Private snapshot/evidence stays outside the public repository. Bootstrap must store the exact digest-pinned object without TTL using SET NX, verify an identical read through the read-only credential, and finish before production cutover. Any temporary bootstrap route must exist only in an unaliased, authenticated staged deployment and be removed/deleted before completion. Do not publish this reader before the snapshot is verified in production storage.
+
+Verification: `BFCM_FROZEN_SNAPSHOT=<private-snapshot-path> node --test tests/glv-bfcm-frozen.test.cjs tests/glv-bfcm-cache.test.cjs tests/glv-bfcm-cartoon.test.cjs`; full `npm test` and `npm run verify:glv-release`. Freeze/browser and live release verification must be distinguished; a local replay is not an authenticated production UI check.
+
+## Historical live implementation (retired; not the current runtime)
 
 Route `/glv-bfcm` uses the existing GLV beta login; `/api/glv-bfcm/data` independently validates the existing beta cookie or GLV server cron bearer credential. No new public data export or scheduled job is added.
 

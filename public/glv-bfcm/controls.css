@@ -24,6 +24,18 @@
 [data-theme="light"] .daily-toggle input:checked::before{background:#244f93}
 [data-theme="light"] .range-controls :focus-visible{outline-color:#fff}
 #notice{overflow-wrap:anywhere}
+.views{flex-wrap:wrap}
+.period-table{min-width:1856px;width:1856px;--concept-width:260px}
+.table-scroll:has(.period-table){scroll-padding-inline-start:270px}
+@media(max-width:650px){.period-table{--concept-width:140px;min-width:1736px;width:1736px}.table-scroll:has(.period-table){scroll-padding-inline-start:150px}}
+.period-table thead tr:first-child th{height:124px}
+.period-table thead tr:nth-child(2) th{top:124px}
+.period-label{position:sticky;left:calc(var(--concept-width) + 14px);width:220px;text-align:left;white-space:normal;line-height:1.4}
+@media(max-width:650px){.period-label{width:120px}}
+.period-table thead [scope=colgroup]{text-align:center;position:sticky;left:auto;border-left:1px solid var(--line)}
+.period-table thead tr:nth-child(2) th:first-child{position:sticky;left:auto;width:100px;z-index:2;text-align:right}
+.period-table thead #dimension{z-index:4}
+.period-table tbody td:nth-child(2),.period-table tbody td:nth-child(9){border-left:1px solid var(--line)}
 @media(max-width:800px){.range-controls{grid-template-columns:repeat(2,minmax(0,180px))}.range-controls .daily-toggle{grid-column:1/-1}}
 @media(max-width:650px){
  .range-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:12px 0 4px}

@@ -5,7 +5,7 @@
 <script src="/glv-meta-ads-v2/dates.js?v=account-isolated-20261115"></script>
 <script src="/glv-meta-ads-v2/freshness.js?v=simple-status-20261129"></script>
 <script src="/glv-meta-ads/date-policy.js?v=shared-cutoff-20261111"></script>
-<script src="/glv-meta-ads-v2/config.js?v=simple-status-20261129"></script>
+<script src="/glv-meta-ads-v2/config.js?v=creative-eval-v1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GLV Meta Ads Pulse</title>
@@ -345,7 +345,10 @@ body{background:radial-gradient(circle at 84% -10%,rgba(91,183,242,.14),transpar
  .header-right:not(.controls-collapsed){top:calc(122px + env(safe-area-inset-top));grid-template-columns:1fr}
 }
 </style>
+<link rel="stylesheet" href="/glv-meta-ads-v2/creative-eval.css?v=creative-eval-v1">
 <link rel="stylesheet" href="/glv-meta-ads-v2/quiet-precision.css?v=quiet-precision-restored-20261115">
+<script src="/glv-meta-ads-v2/creative-eval.js?v=creative-eval-v1"></script>
+<script src="/glv-meta-ads-v2/creative-eval-ui.js?v=creative-eval-v1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to dashboard content</a>
@@ -408,17 +411,19 @@ body{background:radial-gradient(circle at 84% -10%,rgba(91,183,242,.14),transpar
     <button class="tab-btn" id="tab-czsk-promo-creative" data-tab="czsk-promo-creative" role="tab" aria-label="CZSK Promo Creative" aria-selected="false" aria-controls="panel-czsk-promo-creative"><span class="tab-desktop-label">CZSK Promo Creative</span><span class="tab-mobile-label">CZSK Promo<br>Creative</span></button>
     <button class="tab-btn" id="tab-czsk-leadgen" data-tab="czsk-leadgen" role="tab" aria-selected="false" aria-controls="panel-czsk-leadgen"><span class="tab-desktop-label">CZSK Lead-gen</span><span class="tab-mobile-label"><span class="tab-mobile-icon">◎</span>Lead-gen</span></button>
     <button class="tab-btn" id="tab-us" data-tab="us" role="tab" aria-selected="false" aria-controls="panel-us"><span class="tab-desktop-label">🇺🇸 US</span><span class="tab-mobile-label"><span class="tab-mobile-icon">🇺🇸</span>US</span></button>
+    <button class="tab-btn" id="tab-creative-eval" data-tab="creative-eval" role="tab" aria-selected="false" aria-controls="panel-creative-eval">Creative Eval</button>
     <button class="tab-btn" id="tab-wl" data-tab="wl" role="tab" aria-selected="false" aria-controls="panel-wl">WL</button>
   </div>
 </header>
 
 <main class="page" id="main-content">
   <p class="promo-note" id="v2-date-note">Local account dates (Prague / Los Angeles) are added by date label, not rebucketed. Daily CNB FX; previous published fixing on holidays. Account identity wins over campaign prefix.</p><div id="v2-naming-warnings" class="wl-naming-warning" role="status" hidden></div>
-  <section class="dashboard-intro" aria-labelledby="dashboard-title"><h1 class="dashboard-title" id="dashboard-title">Performance</h1><div class="dashboard-actions"><div class="scope-pill">META ADS · <span id="v2-scope-account">All accounts</span> · <span id="v2-scope-currency">USD</span></div><button id="refresh-data" type="button" class="metric-select" onclick="document.getElementById('tab-wl').classList.contains('active')?GlvWlUI.load(true):loadData({force:true})" title="Reload the active view">Refresh data</button></div></section>
+  <section class="dashboard-intro" aria-labelledby="dashboard-title"><h1 class="dashboard-title" id="dashboard-title">Performance</h1><div class="dashboard-actions"><div class="scope-pill">META ADS · <span id="v2-scope-account">All accounts</span> · <span id="v2-scope-currency">USD</span></div><button id="refresh-data" type="button" class="metric-select" onclick="document.getElementById('tab-creative-eval').classList.contains('active')?creativeEvalController.refresh():document.getElementById('tab-wl').classList.contains('active')?GlvWlUI.load(true):loadData({force:true})" title="Reload the active view">Refresh data</button></div></section>
 <div id="loading" class="loading" role="status"><div class="spinner"></div><span id="loading-msg">Loading campaigns…</span></div>
 <div id="error" class="err" role="status" style="display:none;"></div>
 
 <!-- ═══ CZSK PANEL ═══ -->
+<div class="panel" id="panel-creative-eval" role="tabpanel" aria-labelledby="tab-creative-eval"></div>
 <div class="panel" id="panel-wl" role="tabpanel" aria-labelledby="tab-wl"></div>
 <div class="panel active" id="panel-czsk" role="tabpanel" aria-labelledby="tab-czsk">
   <div class="kpi-grid" id="kpi-czsk"></div>
@@ -1796,7 +1801,9 @@ function setPromoActiveDaysOnly(checked){
 }
 function syncPromoFilterVisibility(activeTab){
   document.body.classList.toggle('wl-active',activeTab==='wl');
-  document.getElementById('date-wrap').hidden=activeTab==='czsk-promo-creative'||activeTab==='wl';
+  document.body.classList.toggle('creative-eval-active',activeTab==='creative-eval');
+  document.getElementById('v2-account').hidden=activeTab==='creative-eval';
+  document.getElementById('date-wrap').hidden=activeTab==='czsk-promo-creative'||activeTab==='wl'||activeTab==='creative-eval';
   document.getElementById('promo-active-days-wrap')?.classList.toggle('hidden',activeTab!=='czsk-promo');
   document.getElementById('include-leadgen-wrap')?.classList.toggle('hidden',activeTab!=='czsk'&&activeTab!=='czsk-triage');
   document.getElementById('leadgen-only-wrap')?.classList.toggle('hidden',activeTab!=='czsk-leadgen');
@@ -2074,7 +2081,7 @@ function scopeIdentity(scope){return JSON.stringify([reportAccount,reportCurrenc
 function syncLoadingPanels(scopeKey){
   document.querySelectorAll('.panel').forEach(panel=>{
     // Independent history remains usable during another tab's date request.
-    panel.style.display=panel.id==='panel-wl'||panel.id==='panel-czsk-promo-creative'||renderedScope===scopeKey?'':'none';
+    panel.style.display=panel.id==='panel-creative-eval'||panel.id==='panel-wl'||panel.id==='panel-czsk-promo-creative'||renderedScope===scopeKey?'':'none';
   });
 }
 async function loadData({force=false}={}){
@@ -2226,8 +2233,10 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
     document.getElementById('panel-'+btn.dataset.tab)?.classList.add('active');
     const seg=btn.dataset.tab;
+    if(seg==='creative-eval')void creativeEvalController.load();
     document.querySelectorAll('.filter-dropdown.open').forEach(dropdown=>{dropdown.classList.remove('open');document.querySelector(`[aria-controls="${dropdown.id}"]`)?.setAttribute('aria-expanded','false');});
     syncPromoFilterVisibility(seg);
+    if(seg==='creative-eval')requestAnimationFrame(()=>{const tabs=btn.parentElement,box=btn.getBoundingClientRect(),bounds=tabs.getBoundingClientRect();if(box.right>bounds.right)tabs.scrollLeft+=box.right-bounds.right;else if(box.left<bounds.left)tabs.scrollLeft+=box.left-bounds.left;});
     if(seg==='czsk-promo-creative')PROMO_FORMAT_CHART_KEYS.forEach(k=>charts[k]?.resize());
     if(seg==='czsk'||seg==='us'){if(charts[seg])charts[seg].resize();}
     if(seg==='czsk-triage')TRIAGE_PRESETS.forEach(preset=>charts[`triage-${preset.id}`]?.resize());
@@ -2243,6 +2252,7 @@ function formatUtcTimestamp(date){
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth()+1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`;
 }
 const root=document.documentElement;const themeToggle=document.getElementById('theme-toggle');const mobileControlsToggle=document.getElementById('mobile-controls-toggle');const headerRight=document.querySelector('.header-right');function setTheme(theme){root.dataset.theme=theme;try{localStorage.setItem('glv-mad-v2-theme',theme);}catch(e){}const light=theme==='light';themeToggle.textContent=light?'☾':'☀';themeToggle.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');Chart.defaults.color=light?'#646674':'#b2b5c4';Chart.defaults.borderColor=light?'rgba(100,102,116,.18)':'rgba(178,181,196,.16)';Object.values(charts).forEach(chart=>chart?.update('none'));}let preferred='dark';try{preferred=localStorage.getItem('glv-mad-v2-theme')||'dark';}catch(e){}setTheme(preferred==='light'?'light':'dark');if(window.matchMedia('(max-width:720px)').matches){headerRight.classList.add('controls-collapsed');mobileControlsToggle.setAttribute('aria-expanded','false');}themeToggle.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));mobileControlsToggle.addEventListener('click',()=>{const collapsed=headerRight.classList.toggle('controls-collapsed');mobileControlsToggle.setAttribute('aria-expanded',String(!collapsed));mobileControlsToggle.textContent=collapsed?'Filters':'Done';});
+const creativeEvalController=CreativeEvalUI.mount(document.getElementById('panel-creative-eval'),{currency:reportCurrency,model:window.GlvCreativeEval});
 initV2Controls();initTabFilters();initTriageCards();initSelects();initSortControls();restoreV2ControlElements();updateDateLabel();loadData();
 </script>
 <script src="/glv-meta-ads/section-info.js?v=notices-20261130"></script>
