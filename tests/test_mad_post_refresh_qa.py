@@ -55,6 +55,52 @@ def fixture(qa, now=NOW):
     return main, {key: promo.copy() for key in qa.PROMO_SCOPES}
 
 
+def v1_fixture(qa, now=NOW):
+    through = qa.targets(now)['TUC']
+    scopes = [(p, t) for p in qa.PRESETS for t in ('aggregate', 'daily', 'ads')]
+    scopes += [('promo_history', t) for t in ('promo_formats', 'promo_concepts')]
+    return {'ok': True, 'read_only': True, 'version': 'v1', 'datasets': [
+        {'preset': p, 'type': t, 'status': 'readable',
+         'range': qa.preset_range(p, through) if p != 'promo_history' else {'since': '2026-03-01', 'until': through},
+         'requested_range': qa.preset_range(p, through) if p != 'promo_history' else {'since': '2026-03-01', 'until': through},
+         'generated_at': now.isoformat(), 'generation_id': 'fixture-generation',
+         'sha256': 'a' * 64, 'stale': False, 'coverage_complete': True}
+        for p, t in scopes]}
+
+
+class V1Tests(unittest.TestCase):
+    def test_promo_has_no_bundle_generation_in_actual_reader(self):
+        qa = load()
+        data = v1_fixture(qa)
+        for d in data['datasets']:
+            if d['preset'] == 'promo_history':
+                d['generation_id'] = None
+        self.assertEqual(qa.assess_v1(data, NOW)['status'], 'healthy')
+
+    def test_screenshot_regression_october_ads_requested_as_november(self):
+        qa = load()
+        data = v1_fixture(qa)
+        ads = next(d for d in data['datasets'] if d['preset'] == 'last_month' and d['type'] == 'ads')
+        ads['range'] = {'since': '2026-10-01', 'until': '2026-10-31'}
+        result = qa.assess_v1(data, NOW)
+        self.assertIn('v1:last_month:ads:range', result['failed_checks'])
+        self.assertEqual(result['repair_mode'], 'v1')
+
+    def test_all_twenty_sources_and_metadata_fail_closed(self):
+        qa = load()
+        self.assertEqual(qa.assess_v1(v1_fixture(qa), NOW)['status'], 'healthy')
+        for field, value in [('stale', True), ('coverage_complete', False), ('status', 'unavailable'),
+                             ('generated_at', '2026-10-31T12:00:00Z'), ('generation_id', None),
+                             ('sha256', None), ('requested_range', {})]:
+            data = v1_fixture(qa)
+            data['datasets'][0][field] = value
+            self.assertEqual(qa.assess_v1(data, NOW)['status'], 'needs_attention', field)
+        data = v1_fixture(qa)
+        data['datasets'].pop()
+        with self.assertRaises(qa.AuditFailure):
+            qa.assess_v1(data, NOW)
+
+
 class CoverageTests(unittest.TestCase):
     def test_promo_explicit_failure_overrides_success_fields(self):
         qa = load()
@@ -156,10 +202,12 @@ class RunnerTests(unittest.TestCase):
             nonlocal index
             self.assertEqual(secret, 'fake-secret')
             calls.append(url)
-            if 'mode=morning' in url or 'mode=late' in url:
+            if url == qa.V1_BASE_URL or 'mode=morning' in url or 'mode=late' in url:
                 index = min(index + 1, len(states) - 1)
                 return owner_status, {'verified': owner_status == 200, 'error': 'DO-NOT-LOG'}
-            main, promos = states[index]
+            main, promos = states[index][:2]
+            if url == qa.V1_AUDIT_URL:
+                return 200, copy.deepcopy(states[index][2] if len(states[index]) == 3 else v1_fixture(qa))
             if 'preset=promo_history' in url:
                 from urllib.parse import urlsplit, parse_qs
                 query = parse_qs(urlsplit(url).query)
@@ -177,9 +225,9 @@ class RunnerTests(unittest.TestCase):
         qa = load()
         result, calls = self.run_fixture(qa, [fixture(qa)])
         self.assertEqual(result['status'], 'healthy')
-        self.assertEqual(len(calls), 5)
+        self.assertEqual(len(calls), 6)
         self.assertEqual(calls[0], 'https://lab.agenthic.com/api/glv-meta-ads-v2/cron?mode=audit')
-        self.assertTrue(all('mode=audit' in url and 'include_payload' not in url for url in calls))
+        self.assertTrue(all(('mode=audit' in url or url == qa.V1_AUDIT_URL) and 'include_payload' not in url for url in calls))
         self.assertEqual(result['browser'], 'not_verified')
 
     def test_no_progress_stops_after_one_owner_and_reaudit(self):
@@ -189,7 +237,7 @@ class RunnerTests(unittest.TestCase):
         result, calls = self.run_fixture(qa, [(main, promos)], repair=True, owner_status=503)
         self.assertEqual(result['stop_reason'], 'no_progress')
         self.assertEqual(result['repair_calls'], 1)
-        self.assertEqual(len(calls), 11)
+        self.assertEqual(len(calls), 13)
 
     def test_recovery_switches_morning_to_late_and_caps_two_calls(self):
         qa = load()
@@ -201,9 +249,9 @@ class RunnerTests(unittest.TestCase):
         result, calls = self.run_fixture(qa, [first, second, fixture(qa)], repair=True)
         self.assertEqual(result['status'], 'healthy')
         self.assertEqual(result['repair_calls'], 2)
-        self.assertEqual([url.split('mode=')[1] for url in calls if 'mode=audit' not in url],
+        self.assertEqual([url.split('mode=')[1] for url in calls if 'mode=' in url and 'mode=audit' not in url],
                          ['morning', 'late'])
-        self.assertEqual(len(calls), 17)
+        self.assertEqual(len(calls), 20)
 
     def test_two_call_limit_even_when_coverage_keeps_advancing(self):
         qa = load()
@@ -216,7 +264,31 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(result['repair_calls'], 2)
         self.assertEqual(result['stop_reason'], 'repair_limit')
         self.assertEqual(result['status'], 'needs_attention')
-        self.assertEqual(len(calls), 17)
+        self.assertEqual(len(calls), 20)
+
+    def test_v1_recovery_uses_only_independent_owner(self):
+        qa = load()
+        bad = v1_fixture(qa)
+        bad['datasets'][17]['range'] = {'since': '2026-10-01', 'until': '2026-10-31'}
+        result, calls = self.run_fixture(qa, [(*fixture(qa), bad), fixture(qa)], repair=True)
+        self.assertEqual(result['status'], 'healthy')
+        self.assertEqual(result['repair_calls'], 1)
+        self.assertIn(qa.V1_BASE_URL, calls)
+        self.assertFalse(any('mode=morning' in u or 'mode=late' in u for u in calls))
+
+    def test_v1_no_progress_and_shared_repair_budget(self):
+        qa = load()
+        bad = v1_fixture(qa)
+        bad['datasets'][17]['stale'] = True
+        v2 = fixture(qa)
+        v2[0]['presets'][2]['account_coverage'][0]['complete_through'] = '2026-11-29'
+        result, calls = self.run_fixture(qa, [(*fixture(qa), bad)], repair=True)
+        self.assertEqual(result['stop_reason'], 'no_progress')
+        self.assertEqual(result['repair_calls'], 1)
+        result, calls = self.run_fixture(qa, [(*v2, bad), v2, fixture(qa)], repair=True)
+        self.assertEqual(result['status'], 'healthy')
+        self.assertEqual(result['repair_calls'], 2)
+        self.assertEqual([r['mode'] for r in result['owner_results']], ['v1', 'morning'])
 
     def test_auth_failure_stops_without_logging_raw_error(self):
         qa = load()
@@ -381,6 +453,8 @@ class CLITests(unittest.TestCase):
         calls = []
         def request(url, secret):
             calls.append(url)
+            if url == qa.V1_AUDIT_URL:
+                return 200, v1_fixture(qa)
             return 200, next(iter(promos.values())) if 'preset=promo_history' in url else main
         def runner(**kwargs):
             return qa.run(repair=kwargs['repair'], request=request, clock=lambda: NOW,
@@ -391,7 +465,7 @@ class CLITests(unittest.TestCase):
                 code = qa.main([], runner=runner, directory=directory)
             receipt = json.loads((directory / 'latest.json').read_text())
             self.assertEqual(code, 0)
-            self.assertEqual(len(calls), 5)
+            self.assertEqual(len(calls), 6)
             self.assertEqual(receipt['status'], 'healthy')
             self.assertEqual(json.loads(output.getvalue())['browser'], 'not_verified')
             self.assertNotIn('fake', (directory / 'latest.json').read_text())
