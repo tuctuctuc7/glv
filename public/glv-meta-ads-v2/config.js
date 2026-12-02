@@ -8,7 +8,7 @@ const v2StateKey=account=>'glv-mad-v2-controls-v1-'+account;
 function snapshotV2Controls(){
  return {version:1,account:reportAccount,datePreset,customRange,filterState,creativeTypeFilter,chartGranularity,triageState,triageMarket,wlInfluencerBreakdown,promoTableMode,promoExpandedGroups,promoCollapsedPeriods,leadgenTableMode,promoActiveDaysOnly,includeLeadGen,leadgenOnly,sortState,tabGrain,conceptSelection,conceptSort,
   tab:document.querySelector('.tab-btn.active')?.dataset.tab,
-  controls:Object.fromEntries([...document.querySelectorAll('.panel select[id],.panel input[type="date"][id],.panel input[type="checkbox"][id],#include-leadgen,#promo-active-days-only,#leadgen-only')].filter(e=>!e.closest('.filter-options-list')).map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]))};
+  controls:Object.fromEntries([...document.querySelectorAll('.panel select[id],.panel input[type="date"][id],.panel input[type="checkbox"][id],#include-leadgen,#promo-active-days-only,#leadgen-only')].filter(e=>!e.closest('.filter-options-list')&&!e.closest('#panel-creative-eval')).map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]))};
 }
 const v2Encode=value=>JSON.stringify(value,(_k,v)=>v instanceof Set?{set:[...v]}:v);
 function readV2Controls(){
@@ -41,7 +41,7 @@ function restoreV2Controls(){
 }
 function restoreV2ControlElements(wlOnly=false){
  for(const [id,value] of Object.entries(v2Restored?.controls||{})){
-  if(id.startsWith('wl-')!==wlOnly)continue;
+  if(id.startsWith('ce-')||id.startsWith('wl-')!==wlOnly)continue;
   const el=document.getElementById(id);if(!el||!el.closest('.panel')&&!['include-leadgen','promo-active-days-only','leadgen-only'].includes(id))continue;
   if(el.type==='checkbox')el.checked=value===true;
   else if(el.tagName==='SELECT'){

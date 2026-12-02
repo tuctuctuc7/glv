@@ -11,7 +11,21 @@ test('BFCM route and assets ship from Git and remain behind GLV login',async()=>
  }
  assert.ok(context.config.matcher.includes('/glv-bfcm'));assert.ok(context.config.matcher.includes('/glv-bfcm/:path*'));
  assert.equal(await context.middleware(new Request('https://lab.agenthic.com/glv/')),undefined);
- assert.ok(JSON.parse(read('vercel.json')).functions['api/glv-bfcm/data.js'].includeFiles.includes('lib/glv-bfcm.cjs'));
+ // Frozen API is self-contained: it must not bundle or invoke the live extractor.
+ const api=read('api/glv-bfcm/data.js');
+ assert.doesNotMatch(api,/require\(['"]\.\.\/\.\.\/lib\/glv-bfcm|fetchReport\(/);
+ assert.match(api,/glv-bfcm\/frozen-v1/);
+});
+test('frozen frontend has one query-free load and no refresh control or live clock',()=>{
+ const html=read('public/glv-bfcm/index.html'),app=read('public/glv-bfcm/app.js');
+ assert.doesNotMatch(html,/id="refresh"|Partial day|– now/);
+ assert.match(html,/id="range-from"[^>]*max="2026-11-30"[^>]*value="2026-11-25"/);
+ assert.match(html,/id="range-to"[^>]*max="2026-11-30"[^>]*value="2026-11-30"/);
+ assert.equal((app.match(/\bfetch\(/g)||[]).length,1);
+ assert.match(app,/fetch\('\/api\/glv-bfcm\/data',/);
+ assert.doesNotMatch(app,/pragueToday|setInterval|Date\.now|\$\('refresh'\)/);
+ assert.match(app,/Reload the page to retry/);
+ for(const view of ['concept','detail','campaign','periods'])assert.ok(html.includes(`data-view="${view}"`));
 });
 test('login returns to BFCM only for bounded local paths',()=>{
  const fn=read('public/glv-meta-ads/login.html').match(/function nextPath\(\)\{[\s\S]*?\n\}/)[0];
