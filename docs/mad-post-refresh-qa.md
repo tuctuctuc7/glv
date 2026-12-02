@@ -38,13 +38,29 @@ coordinate unrelated manual refresh clients. A concurrent invocation prints
 
 ## Exact audited surface
 
-Each audit round performs five authenticated GETs, without `include_payload`:
+Each audit round performs six authenticated GETs, without `include_payload`:
 
 1. `https://lab.agenthic.com/api/glv-meta-ads-v2/cron?mode=audit`
 2. The same endpoint with `mode=audit&preset=promo_history&type=promo_formats&currency=CZK`.
 3. The corresponding `promo_formats` / `USD` scope.
 4. The corresponding `promo_concepts` / `CZK` scope.
 5. The corresponding `promo_concepts` / `USD` scope.
+6. `https://lab.agenthic.com/api/glv-meta-ads/cron?read_only=1` (independent V1).
+
+V1 must return the exact 20-entry inventory from `readOnlyAudit`: six presets
+times aggregate/daily/ads, plus both Promo types. `ok: true` means readable,
+**not healthy**. Every entry must be readable, explicitly non-stale, complete,
+and have actual **and requested** ranges equal to the independently computed
+Prague closed-day range. Promo spans March 1, 2026 through Prague yesterday.
+Source metadata requires a nonempty preset-bundle generation (Promo has none
+in the actual reader), a SHA-256 digest, and an aware
+source timestamp no older than 25 hours (at most 60 seconds in the future).
+WL explicitly depends on `last_month` / `ads` covering the exact last full
+calendar month: on December 2, November 1–30 is required; October 1–31 cannot
+be relabeled November even if readability or coverage flags say success.
+Missing/duplicate/foreign inventory is a blocked schema failure. Unavailable
+entries in a complete inventory are actionable V1 failures. Receipts expose
+separate V1/V2 status and fixed V1 check codes, never source payloads or hashes.
 
 The ordinary audit must return exactly these six distinct presets:
 `last_7d`, `last_14d`, `last_30d`, `last_90d`, `this_month`, `last_month`, plus Promo.
@@ -82,15 +98,19 @@ force, full-history, `include_today`, direct cache writes, or alternate owners:
 - TGLV-only missing coverage: `?mode=late` **only after LA has closed TUC's target
   day**. Before that point, leave it for escalation/the next appropriate pass.
 - Ambiguous observation/verification-only failures: no guessed owner; escalate.
+- V1 failures: the independent normal `/api/glv-meta-ads/cron` owner, with no
+  query flags. V1 takes priority when both versions fail; the remaining budget
+  may go to V2 after verified V1 progress. Healthy V1 never selects that owner.
+  The two-call cap is shared across both versions, not two calls per version.
 
-Every owner attempt is followed by another complete five-request audit, even
+Every owner attempt is followed by another complete six-request audit, even
 when the owner returns a timeout or 503. Success is determined from readback,
 not the owner response. Before a second attempt, failed checks must shrink or
 validated complete-through dates advance, with no new failures or date
 regressions. New generation IDs or timestamps alone are not progress. Stop on
 no progress, a changed target day, auth/redirect failure, or the two-call cap.
 A morning repair may be followed by late if only TGLV remains incomplete.
-The maximum normal execution is three audit rounds plus two owners: 17 GETs.
+The maximum normal execution is three audit rounds plus two owners: 20 GETs.
 No automatic retries exist below this policy.
 
 ## Authentication, transport and receipts
@@ -139,6 +159,8 @@ success flag, expected LA lag, afternoon TUC repair selection, month/DST policy,
 strict Promo checks, malformed inventories, auth failure, no-progress stopping,
 two-pass recovery, hard two-call limit, sanitized failures, no-redirect/size
 limits, auth-helper main isolation, private receipts and concurrent CLI locking.
+V1 fixtures additionally reproduce October ads requested as November, source
+metadata/staleness failures, independent-owner recovery, and shared repair caps.
 
 These tests establish collector behavior only. Deployment, installed wrapper
 readback, scheduler activation, live refresh recovery and authenticated browser

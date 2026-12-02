@@ -124,6 +124,55 @@ def assess(main, promos, now):
             'failed_checks': failures, 'coverage_days': coverage_days, 'repair_mode': mode}
 
 
+def assess_v1(payload, now):
+    scopes = {(p, t) for p in PRESETS for t in ('aggregate', 'daily', 'ads')}
+    scopes.update(('promo_history', t) for t in ('promo_formats', 'promo_concepts'))
+    entries = payload.get('datasets')
+    if (payload.get('read_only') is not True or payload.get('version') != 'v1'
+            or not isinstance(entries, list) or len(entries) != len(scopes)
+            or any(not isinstance(d, dict) for d in entries)
+            or {(d.get('preset'), d.get('type')) for d in entries} != scopes):
+        raise AuditFailure('invalid_response')
+    expected = targets(now)
+    failures, coverage = [], {}
+    if payload.get('ok') is not True:
+        failures.append('v1:readability')
+    for d in entries:
+        p, t = d['preset'], d['type']
+        key = f'v1:{p}:{t}'
+        window = (preset_range(p, expected['TUC']) if p != 'promo_history' else
+                  {'since': '2026-03-01', 'until': expected['TUC']})
+        try:
+            stamp = datetime.fromisoformat(d.get('generated_at', '').replace('Z', '+00:00'))
+            fresh = stamp.tzinfo is not None and -60 <= (now - stamp).total_seconds() <= 90000
+        except (ValueError, TypeError, AttributeError):
+            fresh = False
+        digest = d.get('sha256')
+        generation = d.get('generation_id')
+        checks = {
+            'status': d.get('status') == 'readable',
+            'range': d.get('range') == window and d.get('requested_range') == window,
+            'stale': d.get('stale') is False,
+            'coverage': d.get('coverage_complete') is True,
+            'source': fresh and (p == 'promo_history' or
+                                (isinstance(generation, str) and bool(generation.strip())))
+                      and isinstance(digest, str) and len(digest) == 64
+                      and all(c in '0123456789abcdef' for c in digest),
+        }
+        failures.extend(f'{key}:{check}' for check, passed in checks.items() if not passed)
+        actual = d.get('range')
+        # Only correctly anchored, bounded source coverage can count as progress.
+        coverage[key] = (actual['until'] if isinstance(actual, dict)
+                         and actual.get('since') == window['since']
+                         and valid_day(actual.get('until'))
+                         and window['since'] <= actual['until'] <= window['until'] else None)
+    return {'status': 'needs_attention' if failures else 'healthy', 'targets': expected,
+            'failed_checks': failures, 'coverage_days': coverage,
+            'repair_mode': 'v1' if failures else None}
+
+
+V1_BASE_URL = 'https://lab.agenthic.com/api/glv-meta-ads/cron'
+V1_AUDIT_URL = V1_BASE_URL + '?read_only=1'
 BASE_URL = 'https://lab.agenthic.com/api/glv-meta-ads-v2/cron'
 AUDIT_URL = BASE_URL + '?mode=audit'
 
@@ -157,7 +206,15 @@ def collect(request, secret, now):
         if promos[scope].get('read_only') is not True:
             raise AuditFailure('invalid_response')
     try:
-        return assess(main, promos, now)
+        v2 = assess(main, promos, now)
+        v1 = assess_v1(checked_response(request, V1_AUDIT_URL, secret), now)
+        combined = dict(v2)
+        combined['failed_checks'] = v2['failed_checks'] + v1['failed_checks']
+        combined['coverage_days'] = {**v2['coverage_days'], **v1['coverage_days']}
+        combined['versions'] = {'v1': v1['status'], 'v2': v2['status']}
+        combined['status'] = 'needs_attention' if combined['failed_checks'] else 'healthy'
+        combined['repair_mode'] = v1['repair_mode'] or v2['repair_mode']
+        return combined
     except (TypeError, AttributeError, ValueError):
         raise AuditFailure('invalid_response') from None
 
@@ -200,7 +257,8 @@ def run(*, repair=False, request, clock, auth, write_receipt):
                     break
                 receipt['repair_calls'] += 1
                 try:
-                    owner = checked_response(request, BASE_URL + '?mode=' + mode, secret)
+                    owner_url = V1_BASE_URL if mode == 'v1' else BASE_URL + '?mode=' + mode
+                    owner = checked_response(request, owner_url, secret)
                     outcome = 'verified' if owner.get('verified') is True else 'unverified'
                 except AuditFailure as error:
                     outcome = safe_reason(error)
@@ -265,7 +323,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def http_request(url, secret, *, opener=None, timeout=300):
-    allowed = {AUDIT_URL, BASE_URL + '?mode=morning', BASE_URL + '?mode=late'}
+    allowed = {AUDIT_URL, V1_AUDIT_URL, V1_BASE_URL,
+               BASE_URL + '?mode=morning', BASE_URL + '?mode=late'}
     allowed.update(AUDIT_URL + f'&preset=promo_history&type={kind}&currency={currency}'
                    for kind, currency in (scope.split(':') for scope in PROMO_SCOPES))
     if url not in allowed:
