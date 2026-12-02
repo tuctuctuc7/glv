@@ -37,7 +37,7 @@ function renderPromoConcepts(){
   if(freshnessWarning)status.textContent=freshnessWarning+' '+status.textContent;
   status.classList.toggle('format-warning',Boolean(freshnessWarning));
   const percent=n=>n===null?'—':n.toFixed(2)+'%',number=n=>n===null?'—':n.toLocaleString('en-US',{maximumFractionDigits:2});
-  const total=PromoConcepts.total(rows);
+  const total=PromoConcepts.total(rows,conceptPayload.rows.filter(r=>PromoConcepts.eligible(r)&&selected.includes(r.campaign_id)));
   const visibleRows=rows.filter(row=>!row.is_ghost||PromoFormat.hasFinancialContribution(row));
   for(const row of total?[total,...visibleRows]:visibleRows){const tr=document.createElement('tr');if(row===total)tr.className='subtotal-row';else if(row.is_ghost)tr.className='ghost-row';tr.innerHTML=(row===total?'<td><strong>Total</strong></td>':`<td title="${escapeHtml(row.campaign_name+' · '+row.campaign_id+(row.warning?' · '+row.warning:''))}" aria-label="${escapeHtml(row.label+' · '+row.campaign_name+' · '+row.campaign_id+(row.warning?' · '+row.warning:''))}"><strong>${escapeHtml(row.label)}</strong></td>`)+conceptColumns.map(([key])=>{let value=['ctr','lpCheckout','checkoutPurchase','cvr'].includes(key)?percent(row[key]):key==='roas'?(row[key]===null?'—':row[key].toFixed(2)+'x'):number(row[key]);if(key==='spend'||key==='purchases')value+=`<small>${percent(row[key==='spend'?'spendShare':'purchaseShare'])} share</small>`;return `<td>${value}</td>`;}).join('');body.append(tr);}
 }
