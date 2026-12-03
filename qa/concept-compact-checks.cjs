@@ -23,6 +23,34 @@ module.exports=async function(page,width,theme){
   });
   fs.writeFileSync(`${dir}/${width}-${theme}-${count}-geometry.json`,JSON.stringify(geometry,null,2));
   if(!baseline){assert.equal(geometry.count,count);assert.equal(geometry.totalCount,1);assert.equal(geometry.firstLabel,'Total');assert.equal(geometry.secondary,false);assert.equal(geometry.maxHeight,'none');assert.ok(geometry.scrollHeight<=geometry.clientHeight+1);assert.equal(geometry.allVisible,true);if(width===1440){assert.ok(geometry.scrollWidth<=geometry.clientWidth+1);assert.ok(geometry.rowHeight<=36);}}
+  if(!baseline&&count===50){
+   await page.mouse.click(1,200); // Dismiss any info popover left open by the preceding scenario.
+   const expand=width<=720&&theme==='light';
+   if(expand)await page.evaluate(()=>document.querySelector('.header-right').classList.remove('controls-collapsed'));
+   await page.evaluate(()=>{const table=document.querySelector('#promo-concept-table');table.parentElement.scrollLeft=0;window.scrollBy(0,table.getBoundingClientRect().top+200);});
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   const fixed=await page.evaluate(()=>{
+    const table=document.querySelector('#promo-concept-table'),head=table.tHead.rows[0].cells[0].getBoundingClientRect(),chrome=document.querySelector('.sticky-header').getBoundingClientRect();
+    const body=table.tBodies[0], rect=body.getBoundingClientRect();
+    const x=head.left+head.width/2;
+    const edge=Math.max(chrome.bottom,document.querySelector('.header-right').getBoundingClientRect().bottom);
+    const spend=table.querySelector('[data-sort=spend]'),r=spend.getBoundingClientRect();
+    const sx=Math.max(r.left,head.right)+2;
+    const sortHit=sx<Math.min(r.right,innerWidth)&&document.elementFromPoint(sx,r.top+r.height/2)?.closest('[data-sort]')===spend;
+    return {head:head.top,chrome:edge,sortHit,underlyingRow:document.elementsFromPoint(x,head.top-2).some(el=>el.closest('#promo-concept-table tbody')),coveredByHead:document.elementsFromPoint(x,head.top+head.height/2)[0]?.closest('th')?.closest('table')===table,hit:document.elementFromPoint(x,head.top+head.height/2)?.outerHTML.slice(0,160),x,bodyAboveHeader:rect.top<head.top};
+   });
+   assert.ok(fixed.bodyAboveHeader,`${width}/${theme} real sticky scroll: ${JSON.stringify(fixed)}`);
+   assert.ok(Math.abs(fixed.head-fixed.chrome)<=1&&fixed.coveredByHead&&fixed.sortHit&&!fixed.underlyingRow,`${width}/${theme} frozen header has no visible rows above it: ${JSON.stringify(fixed)}`);
+   const sort=page.locator('#promo-concept-table [data-sort=spend]');
+   await sort.click();
+   assert.notEqual(await sort.locator('..').getAttribute('aria-sort'),'none');
+   assert.equal(await sort.evaluate(el=>el===document.activeElement),true);
+   const direction=await sort.locator('..').getAttribute('aria-sort');
+   await page.keyboard.press('Enter');
+   assert.notEqual(await sort.locator('..').getAttribute('aria-sort'),direction);
+   assert.equal(await sort.evaluate(el=>el===document.activeElement),true);
+   if(expand)await page.evaluate(()=>document.querySelector('.header-right').classList.add('controls-collapsed'));
+  }
   if(!baseline){
    const viewport=page.viewportSize();
    // Ordinary viewport, real document scroll, unchanged fixed navigation.

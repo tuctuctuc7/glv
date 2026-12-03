@@ -13,6 +13,7 @@
     "qa:meta-ads": "node qa/meta-ads-smoke.cjs",
     "qa:mad": "node qa/mad-smoke.cjs",
     "qa:mad-charts": "node qa/mad-lp-checkout.cjs && node qa/mad-zero-baseline.cjs",
+    "qa:promo-concepts": "node qa/promo-concepts.cjs && node qa/promo-concepts.cjs --v2",
     "deploy": "vercel --prod --yes --scope agenthic"
   },
   "engines": {

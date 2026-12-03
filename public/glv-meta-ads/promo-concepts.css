@@ -7,7 +7,8 @@
 #promo-concept-section .concept-scroll{max-height:none;overflow:visible;scroll-padding-left:100px;scroll-padding-right:24px;scroll-margin-block:180px}
 #promo-concept-table{width:100%;table-layout:auto}
 #promo-concept-table th,#promo-concept-table td{width:auto;min-width:0;max-width:none;padding:6px 8px;white-space:nowrap}
-#promo-concept-table th{position:sticky;top:128px;z-index:2;background:var(--surface)}
+#promo-concept-table th{position:sticky;top:var(--concept-sticky-top,128px);z-index:2;background:var(--surface)}
+#promo-concept-table tbody{clip-path:var(--concept-body-clip,none)}
 #promo-concept-table th:first-child,#promo-concept-table td:first-child{position:sticky;left:0;width:100px;min-width:100px;max-width:100px;white-space:normal;overflow-wrap:anywhere}
 #promo-concept-table th:first-child{z-index:3}
 #promo-concept-table td:first-child{z-index:1}
@@ -20,7 +21,8 @@
 #promo-concept-section :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:1100px){
  #promo-concept-section .concept-scroll{overflow-x:auto}
- #promo-concept-table th{top:0}
+ /* The horizontal scroller captures native vertical sticky positioning. */
+ #promo-concept-table th{top:0;transform:translateY(var(--concept-sticky-shift,0px))}
  #promo-concept-table th button{white-space:nowrap}
 }
 @media(max-width:720px){

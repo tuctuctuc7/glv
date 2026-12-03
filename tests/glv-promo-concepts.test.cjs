@@ -100,6 +100,25 @@ test('screenshot ads form exactly three concepts with CTA variants combined',()=
  for(const name of ['AI_Studio','AI Studio','V_Studio_02'])assert.equal(C.identity(name).label,'AI Studio');
  for(const name of ['V_Cartoons','V_Studio2','XAI_Studio','V_Studios'])assert.ok(C.identity(name).warning);
 });
+test('BFCM numbered AI variants roll up by family and first number, within each campaign',()=>{
+ const base={campaign_name:'TUC_39_CZSK_Promo-BFCM',date:'2026-11-25'};
+ const names=['2026-11-15_V_Black Friday_Shared_AI-EGC_01_01','Private_AI-EGC_01_02','ai_egc_001_03','AI-EGC_02_01','AI-UGC_01_02','AI-UGC_02_01','AI-EGC_01_CC13'];
+ const facts=names.map((ad_name,i)=>fact({...base,ad_id:`a${i}`,adset_id:`s${i}`,ad_name,spend:(i+1)*100}));
+ facts.push(fact({...base,campaign_id:'c2',ad_name:'AI-EGC_01_04'}));
+ const rows=C.aggregate(facts,['c1','c2']);
+ assert.deepEqual(rows.map(r=>[r.campaign_id,r.label,r.spend]),[['c1','AI-EGC_01',600],['c1','AI-EGC_02',400],['c1','AI-UGC_01',500],['c1','AI-UGC_02',600],['c1',names[6],700],['c2','AI-EGC_01',100]]);
+ assert.match(rows[4].warning,/Conflicting/);
+ for(const k of C.inputs)assert.equal(C.total(rows,facts)[k],facts.reduce((s,r)=>s+r[k],0),k);
+});
+
+test('numbered UGC supports accepted BFCM separators and the short BF alias',()=>{
+ for(const name of ['Promo-BFCM','Promo_BFCM','Promo BFCM','Promo-BF']){
+  const campaign_name=`TUC_39_CZSK_${name}_QA`;
+  const rows=C.aggregate([fact({campaign_name,ad_name:'AI-UGC_01_01'}),fact({campaign_name,ad_name:'AI-UGC_01_02'})],['c1']);
+  assert.deepEqual(rows.map(r=>r.label),['AI-UGC_01'],name);
+ }
+});
+
 test('concept aggregates across ad sets, preserves campaign identity and all ratios',()=>{
  const rows=C.aggregate([fact(),fact({ad_id:'b',adset_id:'s2',ad_name:'V_cc_01',spend:300}),fact({campaign_id:'c2'})],['c1','c2']);
  assert.equal(rows.length,2);const r=rows[0];
