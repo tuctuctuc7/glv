@@ -8,6 +8,12 @@
 #promo-format-section .promo-format-grid[hidden],#promo-format-section [hidden]{display:none}
 #promo-format-section .chart-card{min-width:0}
 #promo-format-section .promo-chart-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+#promo-format-section .promo-format-legend{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:4px}
+#promo-format-section .promo-format-legend button{display:inline-flex;align-items:center;gap:6px;min-height:24px;max-width:100%;padding:0 2px;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;text-align:left;cursor:pointer}
+#promo-format-section .promo-format-legend button span{width:12px;height:11px;flex:none}
+#promo-format-section .promo-format-legend button[aria-pressed="false"]{text-decoration:line-through}
+#promo-format-section .promo-format-legend button:focus-visible{outline:2px solid var(--blue);outline-offset:-1px}
+@media (pointer:coarse){#promo-format-section .promo-format-legend button{min-height:44px}}
 #promo-format-section .chart-wrap{height:280px;min-width:var(--promo-plot-min-width,764px)}
 #promo-format-section .promo-format-table-wrap{max-height:480px;margin-top:14px;overscroll-behavior:contain}
 #promo-format-table th:nth-child(5),#promo-format-table td:nth-child(5),#promo-format-table th:nth-child(7),#promo-format-table td:nth-child(7){width:150px;min-width:150px;max-width:150px}
