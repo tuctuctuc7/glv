@@ -79,11 +79,36 @@ function refreshPromoFormats() {
   for(const [key,metric,title] of [['promo-format-spend','spendShare','Spend share'],['promo-format-purchases','purchaseShare','Purchase share']]){
     // Fixed presentation domain; signed facts remain intact in tables/tooltips.
     const min=0,max=100;
-    charts[key]=new Chart(document.getElementById('chart-'+key).getContext('2d'),{
+    const canvas=document.getElementById('chart-'+key);
+    const chart=charts[key]=new Chart(canvas.getContext('2d'),{
       type:'bar',data:{labels:periods.map(period=>period.label),datasets:formats.map(format=>({label:formatLabel(format),data:periods.map(period=>format==='Ghost'&&!PromoFormat.hasFinancialContribution(period.formats.Ghost)?null:period.formats[format][metric]),backgroundColor:PromoFormat.COLORS[format],borderWidth:format==='Ghost'?1:0,borderDash:format==='Ghost'?[4,3]:[],categoryPercentage:0.9,barPercentage:0.9,maxBarThickness:64}))},
       plugins:[percentLabels],options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-        plugins:{legend:{position:'bottom',align:'start',labels:{boxWidth:12,font:{size:11},sort:sortLegendByAxis,filter:item=>formats[item.datasetIndex]!=='Ghost'||periods.some(p=>PromoFormat.hasFinancialContribution(p.formats.Ghost))}},tooltip:{callbacks:{label:item=>`${item.dataset.label}: ${percent(item.raw)}`}}},
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:item=>`${item.dataset.label}: ${percent(item.raw)}`}}},
         scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:11},autoSkip:false,maxRotation:60}},y:{stacked:true,min,max,title:{display:true,text:title},ticks:{font:{size:11},callback:n=>n+'%'}}}}
     });
+    // Keep the legend fixed below the scrollable plot, including on narrow screens.
+    const scroller=canvas.closest('.promo-chart-scroll');
+    scroller.parentElement.querySelector('.promo-format-legend')?.remove();
+    const legend=document.createElement('div');
+    legend.className='promo-format-legend';
+    legend.setAttribute('role','group');
+    legend.setAttribute('aria-label',`${title} legend`);
+    chart.data.datasets.forEach((dataset,index)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.setAttribute('aria-pressed','true');
+      const swatch=document.createElement('span');
+      swatch.setAttribute('aria-hidden','true');
+      swatch.style.backgroundColor=dataset.backgroundColor;
+      button.append(swatch,dataset.label);
+      button.addEventListener('click',()=>{
+        const visible=!chart.isDatasetVisible(index);
+        chart.setDatasetVisibility(index,visible);
+        button.setAttribute('aria-pressed',String(visible));
+        chart.update();
+      });
+      legend.append(button);
+    });
+    scroller.after(legend);
   }
 }
