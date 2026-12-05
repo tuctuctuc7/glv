@@ -24,6 +24,8 @@ Both Promo types use the original TUC/CZSK source/conversion contract, bootstrap
 
 `readback({redis, now, presets?, includePayload:false, includePromo?})` validates actual combined/native publications, returns per-preset coverage, generation/digest and row-count/payload-digest stats, plus Promo verification by default. `includePayload:true` adds `presets[].payloads.USD|CZK.daily|aggregate|ads` and Promo payloads. It performs no Graph requests. Expose only through the existing authenticated cron bearer wrapper; no authentication bypass was added.
 
+The bearer-only `mode=status&account=TUC|TGLV&preset=<standard preset>` reports current morning intent status, exact prepared-piece readiness, native publication readiness when all pieces exist, and account/preset lease TTLs. This is a bounded read-only diagnostic, not a completion receipt; use the consumer audit to certify freshness. It returns no raw pieces or owner identifiers.
+
 ## Compatibility boundary and unverified gates
 
 Isolated TUC extraction persists exact-range campaign/creator and ad direct observations alongside daily facts. The V2-owned pure observation composer preserves native CZK direct observations and uses daily CNB monetary conversion for USD while preserving the same canonical entity/creator population and nonmonetary basis. Both creator-Ghost union directions retain their observation provenance. Neither V1 publications nor the retired shared runtime are consumed. Daily-only legacy history remains explicitly identified and readable, but cannot certify completion of the new direct-observation contract. Tests cover deliberately divergent daily/period facts, exact reach and account isolation; populated production parity remains a live release gate.
