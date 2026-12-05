@@ -45,6 +45,35 @@ test('full-history Promo audit uses bounded gzip without losing history or statu
  assert.equal(status,200);assert.equal(headers['Content-Encoding'],'gzip');assert.equal(JSON.parse(require('node:zlib').gunzipSync(body)).payload.history,data.payload.history);
  assert.equal((await invoke(h,query)).status,413);
 });
+test('status reads only morning intent, work and leases for the requested preset',async()=>{
+ const runtime=require('../lib/glv-mad-v2-isolated.cjs');
+ const {ACCOUNTS:[tuc,tglv]}=require('../lib/glv-mad-v2.cjs');
+ const storage=require('../lib/glv-mad-v2-storage.cjs');
+ const through=runtime.target('morning',new Date()),range=runtime.rangeFor('last_7d',through),key=runtime.PREFIX;
+ const prepared={schema_version:1,creator_ad_version:1,complete:true,isolated_account_id:tuc.id,type:'daily',range,generated_at:new Date().toISOString(),refresh_through:through,refresh_mode:'morning',intent_id:'private-intent',complete_through:through,partial:false,accounts:[{...tuc,rows:[],reach:[]}],fx:{}};
+ const seen=[];
+ const h=createHandler({env,refresh:async()=>assert.fail('writer'),audit:async()=>assert.fail('consumer audit'),fetcher:async (url,init)=>{
+  assert.equal(url,'https://redis.test');const [cmd,k]=JSON.parse(init.body);seen.push([cmd,k]);
+  assert.ok(['GET','PTTL'].includes(cmd));
+  let value=null;if(k===key+`intent:${tuc.id}:morning`)value=storage.encode({id:'private-intent',through,status:'pending'});
+  if(k===key+`work:${tuc.id}:morning:last_7d:daily`)value=storage.encode(prepared);
+  if(k===key+`work:${tuc.id}:morning:last_7d:aggregate`)value=storage.encode({...prepared,type:'aggregate',intent_id:'wrong-intent'});
+  if(cmd==='PTTL')value=k===key+`lease:${tglv.id}`?4400:-2;
+  return new Response(JSON.stringify({result:value}));
+ }});
+ const query={mode:'status',preset:'last_7d',account:'TUC'};
+ assert.equal((await invoke(h,query,{})).status,401);
+ assert.equal((await invoke(h,{...query,include_payload:'1'})).status,400);
+ assert.equal((await invoke(h,{...query,account:'other'})).status,400);
+ assert.equal(seen.length,0);
+ const result=await invoke(h,query);
+ assert.equal(result.status,200);assert.equal(result.body.read_only,true);
+ assert.equal(result.body.intent,'pending');assert.deepEqual(result.body.leases,{TUC:-2,TGLV:4400,publication:-2});
+ assert.deepEqual(result.body.work,{daily:'ready',aggregate:'incompatible',ads:'missing'});
+ assert.doesNotMatch(JSON.stringify(result.body),/private-intent|rows|redis-test/);
+ assert.equal(seen.length,7);
+});
+
 test('two V2 scheduled paths separate morning and LA-completion passes',()=>{
  const config=require('../vercel.json'),jobs=config.crons.filter(j=>j.path.startsWith('/api/glv-meta-ads-v2/cron'));
  assert.equal(jobs.length,2);assert.ok(jobs.some(j=>j.path==='/api/glv-meta-ads-v2/cron?mode=morning'));assert.ok(jobs.some(j=>j.path==='/api/glv-meta-ads-v2/cron?mode=late'));
