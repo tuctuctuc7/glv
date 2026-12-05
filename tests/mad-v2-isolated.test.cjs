@@ -63,4 +63,46 @@ test('total next-day outage serves prior actual range rather than an empty shift
  const after=await runtime.readPreset(store.redis,'last_7d');assert.equal(after.daily.generation_id,before.daily.generation_id);
  const result=reader.render(after,{type:'aggregate',account:'All',currency:'USD',range:runtime.rangeFor('last_7d','2026-11-15')});assert.ok(result);assert.deepEqual(result.cached_range,before.daily.range);assert.equal(result.stale,true);
 });
+test('same-intent morning continuation does not spend its budget rewriting ready native presets',async()=>{
+ const runtime=require('../lib/glv-mad-v2-isolated.cjs'),store=memory(),tuc=v2.ACCOUNTS[0];
+ const now=new Date('2026-12-05T02:00:00Z'),presets=['last_7d','last_14d','last_30d','last_90d','this_month'];
+ const missing=['last_7d','last_14d','this_month'];
+ const ranges=Object.fromEntries(presets.map(p=>[p,runtime.rangeFor(p,'2026-12-04')]));
+ const wide=['last_30d','last_90d'].map(p=>runtime.accountKey(tuc.id,p));
+ const realNow=Date.now;let clock=+now,first=true;const rewrites=[];
+ const redis=(cmd,key,...args)=>{
+  if(!first&&cmd==='SET'&&wide.some(k=>key.startsWith(k+':piece:'))){rewrites.push(key);clock+=8000;}
+  return store.redis(cmd,key,...args);
+ };
+ const options={redis,now,presets,token:'synthetic',loadFx:async()=>({}),build:async o=>{
+  if(first&&o.account.id===tuc.id&&o.type==='ads'&&missing.some(p=>o.range.since===ranges[p].since))throw Error('synthetic upstream interruption');
+  const s=snapshot(o);
+  if(o.account.id===tuc.id&&o.type!=='daily')s.accounts[0].direct_observation={version:1,account_id:tuc.id,type:o.type,range:o.range,generated_at:s.generated_at,basis:'native_direct_period',rows:[]};
+  return s;
+ }};
+ Date.now=()=>clock;
+ try{
+  const partial=await runtime.refresh({...options,deadline:clock+110000});
+  assert.equal(partial.verified,false);
+  assert.deepEqual(partial.errors.filter(e=>e.account_id===tuc.id).map(e=>e.preset).sort(),[...missing].sort());
+  first=false;
+  const result=await runtime.refresh({...options,deadline:clock+110000});
+  assert.equal(result.verified,true,JSON.stringify(result.errors));
+  assert.equal(rewrites.length,0);
+  for(const p of missing)assert.equal((await runtime.readPreset(redis,p)).daily.account_coverage.find(a=>a.account_id===tuc.id).complete_through,'2026-12-04');
+ }finally{Date.now=realNow;}
+});
+test('a readable previous native manifest cannot certify a corrupt current manifest as reusable',async()=>{
+ const runtime=require('../lib/glv-mad-v2-isolated.cjs'),store=memory(),account=v2.ACCOUNTS[0];
+ const now=new Date('2026-12-05T02:00:00Z'),preset='last_7d',key=runtime.accountKey(account.id,preset);
+ const options={redis:store.redis,presets:[preset],token:'x',loadFx:async()=>({}),build:async o=>{
+  const s=snapshot(o);if(o.account.id===account.id&&o.type!=='daily')s.accounts[0].direct_observation={version:1,account_id:account.id,type:o.type,range:o.range,generated_at:s.generated_at,basis:'native_direct_period',rows:[]};return s;
+ },now};
+ assert.equal((await runtime.refresh(options)).verified,true);
+ const valid=store.data.get(key);store.data.set(key+':previous',valid);store.data.set(key,JSON.stringify({version:1,refs:{}}));
+ const recovery=await runtime.refresh(options);
+ assert.equal(recovery.verified,true);
+ assert.notEqual(recovery.summaries.find(s=>s.account_id===account.id).reused,true);
+ assert.equal(store.data.get(key),valid);
+});
 module.exports={memory,snapshot};
